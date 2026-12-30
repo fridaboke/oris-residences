@@ -321,6 +321,58 @@ footer .logo .wm{color:var(--ink-foreground)}
 .tcard .by .cal{width:50px;height:50px;border-radius:50%;background:var(--sand);display:grid;place-items:center;color:var(--forest);flex:none}
 .tcard .by .cal svg{width:22px;height:22px}
 .legend{gap:.45rem}
+
+/* ---------- mobile ---------- */
+.grid2>*,.grid3>*,.editor>*,.tgrid>*,.panel,.kcard,.app,.hv-cards>*{min-width:0}
+@media (max-width:1000px){
+  .hv-cards .mock{width:100%!important}
+}
+@media (max-width:700px){
+  .wrap{padding:0 20px}
+  .nav-in{height:68px}
+  .logo .wm{font-size:1.45rem}
+  .logo svg{width:34px;height:34px}
+  .nav-right{gap:.4rem}
+  .hero{padding:56px 0 48px}
+  .hero .lead{margin-top:1.4rem}
+  .hero .sub,.hero .punch{font-size:1.02rem}
+  .hero .cta .btn{width:100%}
+  .hero-visual{margin-top:36px;padding:14px;border-radius:18px}
+  .hv-cards{gap:14px}
+  .band{padding:64px 0}
+  .avatar-ring{width:120px;height:120px}
+  section.s,.dark{padding:72px 0}
+  .panel{padding:18px;border-radius:16px}
+  .panel-foot h3{font-size:1.3rem}
+  .big-gauge .gauge{height:14px}
+  .big-gauge .gauge i{width:32px;height:32px;margin:-16px 0 0 -16px}
+  .big-gauge .gauge-lbl{padding-right:0;text-align:center;margin-top:14px}
+  .big-gauge .note{padding:1.2rem;border-radius:16px;font-size:1.1rem;gap:.8rem}
+  .big-gauge .note svg{width:1.4rem;height:1.4rem}
+  .big-pie .pie{width:180px;height:180px}
+  .big-pie .legend{font-size:1.2rem;gap:.8rem}
+  .big-pie .legend i{width:18px;height:18px}
+  .step{margin-top:56px}
+  .app{padding:20px 6px;border-radius:16px}
+  .kcard{padding:18px}
+  .persona{width:78vw;height:400px}
+  .persona-rail{padding:0 20px 10px;margin-top:36px}
+  .tcard{padding:26px}
+  .tcard p{font-size:1.3rem}
+  .tcard .by{margin-top:1.6rem}
+  .plan .price b{font-size:3rem}
+  .plan .price span{font-size:1.3rem}
+  .plan h3{font-size:1.45rem}
+  .plan li{font-size:1rem}
+  .plan .btn{width:100%}
+  .faq summary{padding:1.3rem 0}
+  .faq .ans{padding-right:0}
+  footer{margin-top:72px;padding-top:56px}
+  .f-grid{grid-template-columns:1fr;gap:28px}
+  .big-gauge .gauge-big{flex-wrap:wrap;column-gap:.6rem}
+  .travel div{grid-template-columns:1fr auto}
+}
+.gauge-big b,.legend b,.travel b,.hours b{white-space:nowrap}
 </style>
 </head>
 <body>
