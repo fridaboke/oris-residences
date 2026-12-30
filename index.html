@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORIS Residences Community | Where architecture meets nature</title>
+<link rel="artifact-thumbnail" href="assets/thumb.jpg">
+<meta name="claude:search" content="A landing page for ORIS Residences, a residential community where architecture meets nature. Visitors explore three home types, shared amenities, community life, location and the buying steps, then fill in a form to book a visit. Warm sand, terracotta, forest green and gold, with arch-shaped frames and an elegant Roman serif. A real estate or property development website."><meta name="description" content="ORIS Residences is a residential community where architecture meets nature. Explore the residences, amenities and community life, and book a visit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4AF37;
+    --gold-deep: #9C7E22;      /* gold darkened for text on sand */
+    --terracotta: #B35C3B;
+    --terracotta-deep: #94482C;
+    --forest: #2C4D38;
+    --forest-deep: #223C2B;
+    --sand: #E6D7C3;
+    --sand-light: #F1E8DC;
+    --charcoal: #2D2D2D;
+    --charcoal-soft: #555049;
+
+    --serif: "Marcellus", "Trajan Pro", Georgia, serif;
+    --sans: "Jost", "Segoe UI", system-ui, sans-serif;
+
+    --wrap: 1200px;
+    --gutter: clamp(20px, 5vw, 56px);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--sand-light);
+    color: var(--charcoal);
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.12; margin: 0; }
+  p { margin: 0; }
+
+  :focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+  .on-dark :focus-visible { outline-color: var(--gold); }
+
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--charcoal); color: #fff; padding: 8px 14px; z-index: 100; }
+  .skip:focus { left: 8px; }
+
+  /* ---------- Wordmark ---------- */
+  .wordmark { display: inline-flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--charcoal); }
+  .wordmark svg { height: 30px; width: auto; }
+  .wordmark small { font-family: var(--sans); font-size: .56rem; letter-spacing: .42em; margin-top: 3px; padding-left: .42em; color: var(--charcoal-soft); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    font: 400 .95rem/1 var(--sans); letter-spacing: .02em;
+    padding: 15px 28px; border-radius: 999px; text-decoration: none;
+    border: 1px solid transparent; cursor: pointer;
+    transition: background-color .2s, color .2s, border-color .2s;
+  }
+  .btn-primary { background: var(--terracotta); color: #fff; }
+  .btn-primary:hover { background: var(--terracotta-deep); }
+  .btn-ghost { border-color: var(--charcoal); color: var(--charcoal); background: transparent; }
+  .btn-ghost:hover { background: var(--charcoal); color: var(--sand-light); }
+
+  /* ---------- Header ---------- */
+  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(241,232,220,.92); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(45,45,45,.08); }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+  .nav { display: flex; gap: 34px; align-items: center; }
+  .nav a:not(.btn) { text-decoration: none; font-size: .95rem; color: var(--charcoal-soft); }
+  .nav a:not(.btn):hover { color: var(--charcoal); }
+  .nav .btn { padding: 11px 22px; }
+  .menu-toggle { display: none; background: none; border: 0; padding: 8px; cursor: pointer; }
+  .menu-toggle span { display: block; width: 24px; height: 1.5px; background: var(--charcoal); margin: 6px 0; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: clamp(40px, 7vw, 96px) 0 clamp(64px, 9vw, 120px); }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(32px, 6vw, 88px); align-items: end; }
+  .hero h1 { font-size: clamp(2.9rem, 6.6vw, 5.6rem); letter-spacing: -.005em; max-width: 9.5ch; }
+  .hero-lede { margin-top: 28px; max-width: 44ch; font-size: 1.15rem; color: var(--charcoal-soft); }
+  .hero-actions { margin-top: 40px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero .wrap > * { min-width: 0; }
+  .hero-facts { margin-top: 64px; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 20px 36px; border-top: 1px solid rgba(45,45,45,.15); padding-top: 22px; font-size: .95rem; color: var(--charcoal-soft); }
+  .hero-facts strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.25rem; color: var(--charcoal); white-space: nowrap; }
+  .hero-facts div { white-space: nowrap; }
+  @media (max-width: 560px) { .hero-facts div, .hero-facts strong { white-space: normal; } }
+
+  .arch {
+    position: relative; aspect-ratio: 4 / 5.4; width: 100%;
+    border-radius: 999px 999px 0 0; overflow: hidden;
+    background: var(--sand);
+  }
+  .arch img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .hero-arch-frame { position: relative; }
+  .hero-arch-frame::before {
+    /* thin gold outline arch, offset — echoes the lobby's backlit arch */
+    content: ""; position: absolute; inset: -14px -14px 14px 14px;
+    border: 1px solid var(--gold); border-bottom: 0;
+    border-radius: 999px 999px 0 0; pointer-events: none;
+  }
+
+  /* One orchestrated moment: the arch opens on load */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .arch { animation: archOpen 1.4s cubic-bezier(.65,0,.35,1) both .15s; }
+    .hero .arch img { animation: settle 2.2s cubic-bezier(.2,.6,.2,1) both .15s; }
+    .hero-arch-frame::before { animation: fadeIn 1s ease both 1.2s; }
+    @keyframes archOpen { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes settle { from { transform: scale(1.12); } to { transform: scale(1); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  }
+
+  /* ---------- Intro statement ---------- */
+  .statement { padding: clamp(72px, 10vw, 140px) 0; background: var(--sand); }
+  .statement .wrap { display: grid; grid-template-columns: 1fr 2.2fr; gap: 48px; }
+  .statement h2 { font-size: 1.1rem; font-family: var(--sans); font-weight: 400; color: var(--terracotta-deep); padding-top: 12px; }
+  .statement p { font-family: var(--serif); font-size: clamp(1.6rem, 3.1vw, 2.5rem); line-height: 1.32; max-width: 30ch; }
+  .statement p + p { margin-top: 28px; font-family: var(--sans); font-size: 1.1rem; line-height: 1.7; color: var(--charcoal-soft); max-width: 58ch; }
+
+  /* ---------- Section heads ---------- */
+  .section { padding: clamp(80px, 10vw, 140px) 0; }
+  .section-head { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: clamp(44px, 6vw, 72px); flex-wrap: wrap; }
+  .section-head h2 { font-size: clamp(2.2rem, 4.4vw, 3.5rem); max-width: 14ch; }
+  .section-head p { max-width: 42ch; color: var(--charcoal-soft); }
+
+  /* ---------- Residences: the arcade ---------- */
+  .arcade { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 40px); }
+  .residence .arch { aspect-ratio: 3 / 4; display: flex; align-items: flex-end; }
+  .residence:nth-child(1) .arch { background: var(--forest); }
+  .residence:nth-child(2) .arch { background: var(--terracotta); }
+  .residence:nth-child(3) .arch { background: var(--charcoal); }
+  .residence h3 { font-size: 1.75rem; margin-top: 26px; }
+  .residence .meta { margin-top: 6px; font-size: .95rem; color: var(--terracotta-deep); font-weight: 400; }
+  .residence p.desc { margin-top: 12px; color: var(--charcoal-soft); max-width: 36ch; }
+
+  /* ---------- Amenities (forest band) ---------- */
+  .on-dark { background: var(--forest); color: var(--sand-light); }
+  .on-dark .section-head p { color: rgba(241,232,220,.72); }
+  .amenities-grid { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: clamp(28px, 4vw, 64px); }
+  .amenity { padding: 30px 0 34px; border-top: 1px solid rgba(212,175,55,.35); }
+  .amenity h3 { font-size: 1.4rem; color: var(--gold); }
+  .amenity p { margin-top: 10px; color: rgba(241,232,220,.78); max-width: 34ch; }
+
+  /* ---------- Community ---------- */
+  .community .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(40px, 7vw, 110px); align-items: center; }
+  .community-visual { position: relative; }
+  .community-visual .arch { aspect-ratio: 4 / 5; }
+  .community-visual .arch img { object-position: 70% 50%; }
+  .amenity-photo { width: 100%; aspect-ratio: 21 / 8; object-fit: cover; border-radius: 999px 999px 0 0 / 60% 60% 0 0; margin-bottom: clamp(36px, 5vw, 56px); }
+  @media (max-width: 560px) { .amenity-photo { aspect-ratio: 4 / 3; } }
+  .community h2 { font-size: clamp(2.2rem, 4.4vw, 3.5rem); max-width: 13ch; }
+  .community .lede { margin-top: 22px; color: var(--charcoal-soft); max-width: 48ch; }
+  .rhythm { list-style: none; margin: 40px 0 0; padding: 0; }
+  .rhythm li { display: grid; grid-template-columns: 9rem 1fr; gap: 20px; padding: 18px 0; border-top: 1px solid rgba(45,45,45,.14); }
+  .rhythm li:last-child { border-bottom: 1px solid rgba(45,45,45,.14); }
+  .rhythm .when { font-family: var(--serif); font-size: 1.1rem; }
+  .rhythm .what { color: var(--charcoal-soft); }
+
+  /* ---------- Marquee ---------- */
+  .marquee { background: var(--terracotta); color: var(--sand-light); overflow: hidden; padding: 22px 0; }
+  .marquee-track { display: flex; width: max-content; }
+  .marquee-group { display: flex; align-items: center; flex-shrink: 0; }
+  .marquee-group span { font-family: var(--serif); font-size: clamp(1.3rem, 2.2vw, 1.75rem); white-space: nowrap; padding: 0 28px; }
+  .marquee-group svg { width: 18px; height: 18px; flex-shrink: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee-track { animation: marquee 60s linear infinite; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+  }
+
+  /* ---------- How to buy ---------- */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 3vw, 40px); counter-reset: step; position: relative; }
+  .steps::before { content: ""; position: absolute; top: 27px; left: 28px; right: 12%; height: 1px; background: rgba(45,45,45,.25); }
+  .step { position: relative; counter-increment: step; }
+  .step::before {
+    content: counter(step); display: flex; align-items: center; justify-content: center;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--sand-light); border: 1px solid var(--charcoal);
+    font-family: var(--serif); font-size: 1.35rem; position: relative;
+  }
+  .step:last-child::before { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
+  .step h3 { font-size: 1.45rem; margin-top: 24px; }
+  .step p { margin-top: 10px; color: var(--charcoal-soft); max-width: 30ch; }
+
+  /* ---------- Location ---------- */
+  .location, .visit { background: var(--sand); }
+  .distances { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid rgba(45,45,45,.18); }
+  .distance { padding: 28px 24px 8px 0; }
+  .distance + .distance { padding-left: 24px; border-left: 1px solid rgba(45,45,45,.18); }
+  .distance strong { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3.5vw, 2.8rem); line-height: 1; }
+  .distance > span { display: block; margin-top: 10px; color: var(--charcoal-soft); }
+
+  /* ---------- Visit form ---------- */
+  .visit .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(40px, 7vw, 100px); }
+  .visit h2 { font-size: clamp(2.2rem, 4.4vw, 3.5rem); max-width: 11ch; }
+  .visit .lede { margin-top: 22px; color: var(--charcoal-soft); max-width: 40ch; }
+  .contact-lines { margin-top: 40px; display: grid; gap: 6px; }
+  .contact-lines a { text-decoration: none; font-family: var(--serif); font-size: 1.25rem; }
+  .contact-lines a:hover { color: var(--terracotta-deep); }
+
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 24px; }
+  .field { display: grid; gap: 8px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-size: .9rem; font-weight: 400; }
+  input, select, textarea {
+    font: 300 1rem/1.4 var(--sans); color: var(--charcoal);
+    background: #fff; border: 1px solid rgba(45,45,45,.22); border-radius: 10px;
+    padding: 14px 16px; width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--terracotta); box-shadow: 0 0 0 3px rgba(179,92,59,.18); }
+  textarea { min-height: 120px; resize: vertical; }
+  .field .error { font-size: .85rem; color: var(--terracotta-deep); min-height: 0; }
+  .field.invalid input { border-color: var(--terracotta); }
+  .form-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 6px; }
+  .form-foot small { color: var(--charcoal-soft); font-size: .85rem; max-width: 34ch; }
+  .form-done { grid-column: 1 / -1; padding: 28px; border-radius: 14px; background: var(--forest); color: var(--sand-light); }
+  .form-done h3 { color: var(--gold); font-size: 1.6rem; }
+  .form-done p { margin-top: 8px; color: rgba(241,232,220,.85); }
+
+  /* ---------- Booking requests (owner view) ---------- */
+  .requests { background: #fff; border-top: 4px solid var(--terracotta); }
+  .req-status { color: var(--charcoal-soft); margin-bottom: 20px; }
+  .scroll { overflow-x: auto; }
+  .req-table { width: 100%; border-collapse: collapse; font-size: .95rem; min-width: 760px; }
+  .req-table th { text-align: left; font-weight: 400; color: var(--charcoal-soft); padding: 10px 12px; border-bottom: 1px solid rgba(45,45,45,.25); }
+  .req-table td { padding: 12px; border-bottom: 1px solid rgba(45,45,45,.1); vertical-align: top; }
+  .req-table td:last-child { max-width: 32ch; }
+
+  /* ---------- Footer ---------- */
+  .site-footer { background: var(--charcoal); color: rgba(241,232,220,.7); padding: 64px 0 40px; font-size: .95rem; }
+  .site-footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; }
+  .site-footer .wordmark { color: var(--gold); align-items: flex-start; }
+  .site-footer .wordmark small { color: rgba(241,232,220,.6); }
+  .site-footer .tag { margin-top: 18px; max-width: 30ch; }
+  .site-footer h3 { font-family: var(--sans); font-size: .95rem; font-weight: 400; color: var(--sand-light); margin-bottom: 14px; }
+  .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .site-footer a { text-decoration: none; }
+  .site-footer a:hover { color: var(--gold); }
+  .legal { grid-column: 1 / -1; border-top: 1px solid rgba(241,232,220,.12); padding-top: 24px; margin-top: 24px; font-size: .85rem; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 960px) {
+    .hero .wrap, .community .wrap, .visit .wrap, .statement .wrap { grid-template-columns: 1fr; }
+    .hero-arch-frame { max-width: 460px; margin: 0 auto; width: 100%; }
+    .hero h1 { max-width: 12ch; }
+    .hero-facts { margin-top: 44px; }
+    .statement .wrap { gap: 16px; }
+    .amenities-grid { grid-template-columns: repeat(2, 1fr); }
+    .distances { grid-template-columns: repeat(2, 1fr); }
+    .distance:nth-child(3) { padding-left: 0; border-left: 0; }
+    .steps { grid-template-columns: 1fr 1fr; row-gap: 48px; }
+    .steps::before { display: none; }
+    .community-visual { max-width: 440px; }
+    .site-footer .wrap { grid-template-columns: 1fr 1fr; }
+    .site-footer .wrap > :first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 960px) {
+    .menu-toggle { display: block; }
+    .nav { display: none; position: absolute; top: 76px; left: 0; right: 0; flex-direction: column; align-items: flex-start; gap: 18px; padding: 24px var(--gutter) 30px; background: var(--sand-light); border-bottom: 1px solid rgba(45,45,45,.1); }
+    .nav.open { display: flex; }
+  }
+  @media (max-width: 820px) {
+    .arcade { grid-template-columns: 1fr; max-width: 420px; }
+  }
+  @media (max-width: 560px) {
+    .amenities-grid { grid-template-columns: 1fr; }
+    form { grid-template-columns: 1fr; }
+    .rhythm li { grid-template-columns: 1fr; gap: 2px; }
+    .steps { grid-template-columns: 1fr; row-gap: 36px; }
+    .hero-facts { grid-template-columns: 1fr 1fr; }
+    .hero-arch-frame::before { inset: -10px -8px 10px 8px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="ORIS Residences, home">
+      <svg viewBox="0 0 150 40" aria-hidden="true">
+        <!-- O with leaves -->
+        <circle cx="20" cy="20" r="17.5" fill="none" stroke="#B38E2A" stroke-width="2.2"/>
+        <path d="M20 33 C11 30 9 21 12 15 C18 19 21 26 20 33Z" fill="#2C4D38"/>
+        <path d="M20.5 33 C27 29 30 22 28 16 C23 20 20.5 26 20.5 33Z" fill="#B38E2A"/>
+        <text x="42" y="33" font-family="Marcellus, Georgia, serif" font-size="34" fill="currentColor" letter-spacing="2">RIS</text>
+      </svg>
+      <small>RESIDENCES</small>
+    </a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#residences">Residences</a>
+      <a href="#amenities">Amenities</a>
+      <a href="#community">Community</a>
+      <a href="#location">Location</a>
+      <a href="#buy">How to buy</a>
+      <a class="btn btn-primary" href="#visit">Book a visit</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <h1>Where architecture meets nature</h1>
+        <p class="hero-lede">ORIS Residences is a community of homes built around courtyards, gardens and natural light, made for neighbours who want room to breathe and people to know.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#visit">Book a visit</a>
+          <a class="btn btn-ghost" href="#residences">See the residences</a>
+        </div>
+        <div class="hero-facts">
+          <div><strong><span data-count="3">3</span> home types</strong>Apartments, townhouses, villas</div>
+          <div><strong><span data-count="60">60</span>% green space</strong>Gardens, courtyards, walkways</div>
+          <div><strong>Gated &amp; secure</strong>24-hour concierge</div>
+        </div>
+      </div>
+      <div class="hero-arch-frame">
+        <div class="arch">
+          <img src="assets/oris-lobby.jpg" alt="The ORIS Residences lobby: a sand-plastered arch with the gold ORIS sign, lit by low sun and framed by tropical plants.">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marquee -->
+  <div class="marquee" aria-label="Courtyards, gardens, natural light, warm stone, timber, quiet streets, neighbours">
+    <div class="marquee-track" aria-hidden="true">
+      <div class="marquee-group">
+        <span>Courtyards</span><svg viewBox="0 0 20 20"><path d="M10 18 C4 15 3 9 5 4 C9 7 11 12 10 18Z M10.5 18 C15 15 17 10 15 5 C12 8 10.5 12 10.5 18Z" fill="#D4AF37"/></svg>
+        <span>Gardens</span><svg viewBox="0 0 20 20"><path d="M10 18 C4 15 3 9 5 4 C9 7 11 12 10 18Z M10.5 18 C15 15 17 10 15 5 C12 8 10.5 12 10.5 18Z" fill="#D4AF37"/></svg>
+        <span>Natural light</span><svg viewBox="0 0 20 20"><path d="M10 18 C4 15 3 9 5 4 C9 7 11 12 10 18Z M10.5 18 C15 15 17 10 15 5 C12 8 10.5 12 10.5 18Z" fill="#D4AF37"/></svg>
+        <span>Warm stone</span><svg viewBox="0 0 20 20"><path d="M10 18 C4 15 3 9 5 4 C9 7 11 12 10 18Z M10.5 18 C15 15 17 10 15 5 C12 8 10.5 12 10.5 18Z" fill="#D4AF37"/></svg>
+        <span>Timber</span><svg viewBox="0 0 20 20"><path d="M10 18 C4 15 3 9 5 4 C9 7 11 12 10 18Z M10.5 18 C15 15 17 10 15 5 C12 8 10.5 12 10.5 18Z" fill="#D4AF37"/></svg>
+        <span>Quiet streets</span><svg viewBox="0 0 20 20"><path d="M10 18 C4 15 3 9 5 4 C9 7 11 12 10 18Z M10.5 18 C15 15 17 10 15 5 C12 8 10.5 12 10.5 18Z" fill="#D4AF37"/></svg>
+        <span>Neighbours</span><svg viewBox="0 0 20 20"><path d="M10 18 C4 15 3 9 5 4 C9 7 11 12 10 18Z M10.5 18 C15 15 17 10 15 5 C12 8 10.5 12 10.5 18Z" fill="#D4AF37"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statement -->
+  <section class="statement" aria-labelledby="about-title">
+    <div class="wrap">
+      <h2 id="about-title">About ORIS</h2>
+      <div>
+        <p>We designed every home to open onto something green, so the garden is part of daily life, not the view from the window.</p>
+        <p>Warm stone, plaster, timber and planted courtyards give the whole community one calm character. Arched walkways connect the homes to shared gardens, the clubhouse and the pool, so you can reach almost everything on foot.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Residences -->
+  <section class="section" id="residences" aria-labelledby="res-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="res-title">Three ways to live at ORIS</h2>
+        <p>Each home type has its own garden, terrace or courtyard. Floor plans and current availability are shared on your visit.</p>
+      </div>
+      <div class="arcade">
+        <article class="residence">
+          <div class="arch">
+            <img src="assets/home-garden-apartments.jpg" alt="A white entrance walkway lined with tropical plants and palms." loading="lazy">
+          </div>
+          <h3>Garden apartments</h3>
+          <p class="meta">1 to 3 bedrooms</p>
+          <p class="desc">Ground-floor and upper-level homes that open onto private planted patios or deep balconies above the gardens.</p>
+        </article>
+        <article class="residence">
+          <div class="arch">
+            <img src="assets/home-courtyard-townhouses.jpg" alt="A tiled inner courtyard shaded by trees, with potted plants along the walls." loading="lazy">
+          </div>
+          <h3>Courtyard townhouses</h3>
+          <p class="meta">3 to 4 bedrooms</p>
+          <p class="desc">Homes on two levels arranged around an inner courtyard, with light and air from all sides and a quiet place outdoors.</p>
+        </article>
+        <article class="residence">
+          <div class="arch">
+            <img src="assets/home-terrace-villas.jpg" alt="A modern villa with a pool, a pergola terrace and tall palms." loading="lazy">
+          </div>
+          <h3>Terrace villas</h3>
+          <p class="meta">4 to 5 bedrooms</p>
+          <p class="desc">Detached homes with a private garden, a roof terrace and room for a pool, set along the quieter edge of the community.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Amenities -->
+  <section class="section on-dark" id="amenities" aria-labelledby="am-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="am-title">Everything close, nothing crowded</h2>
+        <p>Shared spaces are spread through the gardens rather than stacked in one building, so they stay calm at every hour.</p>
+      </div>
+      <img class="amenity-photo" src="assets/amenity-pool.jpg" alt="A shaded veranda beside a garden pool, framed by palm trees." loading="lazy">
+      <div class="amenities-grid">
+        <div class="amenity"><h3>Clubhouse &amp; lounge</h3><p>A shared living room for residents, with a café counter and space for private gatherings.</p></div>
+        <div class="amenity"><h3>Pool &amp; garden deck</h3><p>A lap pool and a shaded family pool, set among palms and planted terraces.</p></div>
+        <div class="amenity"><h3>Wellness studio</h3><p>A gym, a yoga room and treatment rooms that open onto a quiet garden.</p></div>
+        <div class="amenity"><h3>Children's garden</h3><p>Natural play areas in sight of the homes, with sand, water and shade.</p></div>
+        <div class="amenity"><h3>Walking &amp; cycling loop</h3><p>A tree-lined path around the whole community, lit at night.</p></div>
+        <div class="amenity"><h3>Concierge &amp; security</h3><p>A staffed entrance around the clock, deliveries handled and guests welcomed.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Community -->
+  <section class="section community" id="community" aria-labelledby="com-title">
+    <div class="wrap">
+      <div class="community-visual">
+        <div class="arch">
+          <img src="assets/community-arcade.jpg" alt="A sunny courtyard edged by white arches and palm trees." loading="lazy">
+        </div>
+      </div>
+      <div>
+        <h2 id="com-title">People, places, a brighter tomorrow</h2>
+        <p class="lede">A home at ORIS comes with neighbours you'll get to know. Our community team runs a simple calendar of gatherings that residents shape themselves.</p>
+        <ul class="rhythm">
+          <li><span class="when">Saturday mornings</span><span class="what">Garden market in the main courtyard, with local growers and bakers</span></li>
+          <li><span class="when">Every month</span><span class="what">Residents' supper at the clubhouse, hosted by a different household</span></li>
+          <li><span class="when">School holidays</span><span class="what">Outdoor workshops and film evenings for children</span></li>
+          <li><span class="when">Each season</span><span class="what">A residents' meeting to plan what happens next</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Location -->
+  <section class="section location" id="location" aria-labelledby="loc-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="loc-title">Calm, and well connected</h2>
+        <p>ORIS sits on a quiet green edge of the city, close to schools, shops and the main road network.</p>
+      </div>
+      <div class="distances">
+        <div class="distance"><strong><span data-count="5">5</span> min</strong><span>to international schools</span></div>
+        <div class="distance"><strong><span data-count="10">10</span> min</strong><span>to shopping and dining</span></div>
+        <div class="distance"><strong><span data-count="15">15</span> min</strong><span>to the business district</span></div>
+        <div class="distance"><strong><span data-count="25">25</span> min</strong><span>to the airport</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How to buy -->
+  <section class="section steps-section" id="buy" aria-labelledby="buy-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="buy-title">From first visit to front door</h2>
+        <p>Our sales team guides you through each step, and you can ask questions at any point.</p>
+      </div>
+      <ol class="steps">
+        <li class="step"><h3>Book a visit</h3><p>Tour the gardens and a show home, and meet the team.</p></li>
+        <li class="step"><h3>Choose your home</h3><p>Compare floor plans, views and availability across the three home types.</p></li>
+        <li class="step"><h3>Reserve it</h3><p>Secure your home with a reservation and agree a payment plan that suits you.</p></li>
+        <li class="step"><h3>Move in</h3><p>Collect your keys, and we'll introduce you to your new neighbours.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Visit -->
+  <section class="section visit" id="visit" aria-labelledby="visit-title">
+    <div class="wrap">
+      <div>
+        <h2 id="visit-title">Come and see it for yourself</h2>
+        <p class="lede">Walk the gardens, step inside a show home and ask us anything. Tell us when suits you and we'll arrange your private visit.</p>
+        <div class="contact-lines">
+          <a href="tel:+15550142">+1 (555) 0142</a>
+          <a href="mailto:visit@oris-residences.example">visit@oris-residences.example</a>
+        </div>
+      </div>
+
+      <form id="visit-form" novalidate>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" autocomplete="name" required>
+          <span class="error" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel">
+          <span class="error" aria-live="polite"></span>
+        </div>
+        <div class="field full">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <span class="error" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="home">Home you're interested in</label>
+          <select id="home" name="home">
+            <option>Not sure yet</option>
+            <option>Garden apartment</option>
+            <option>Courtyard townhouse</option>
+            <option>Terrace villa</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="date">Preferred visit date</label>
+          <input id="date" name="date" type="date">
+        </div>
+        <div class="field full">
+          <label for="msg">Anything we should know? <span style="color:var(--charcoal-soft)">(optional)</span></label>
+          <textarea id="msg" name="msg"></textarea>
+        </div>
+        <div class="form-foot">
+          <button class="btn btn-primary" type="submit">Book a visit</button>
+          <small>We'll only use your details to arrange your visit.</small>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- Booking requests: shown only to the owner and Editors -->
+<section class="section requests" id="requests" aria-labelledby="req-title" hidden>
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="req-title">Booking requests</h2>
+      <p>Only you and the page's Editors can see this section. New requests appear here as they come in.</p>
+    </div>
+    <p class="req-status" id="req-status">Loading requests…</p>
+    <div class="scroll">
+      <table class="req-table" id="req-table" hidden>
+        <thead><tr><th>Received</th><th>Name</th><th>Email</th><th>Phone</th><th>Home</th><th>Visit date</th><th>Message</th></tr></thead>
+        <tbody id="req-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer on-dark">
+  <div class="wrap">
+    <div>
+      <a class="wordmark" href="#top" aria-label="ORIS Residences, back to top">
+        <svg viewBox="0 0 150 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="17.5" fill="none" stroke="#D4AF37" stroke-width="2.2"/>
+          <path d="M20 33 C11 30 9 21 12 15 C18 19 21 26 20 33Z" fill="#5E8A6C"/>
+          <path d="M20.5 33 C27 29 30 22 28 16 C23 20 20.5 26 20.5 33Z" fill="#D4AF37"/>
+          <text x="42" y="33" font-family="Marcellus, Georgia, serif" font-size="34" fill="currentColor" letter-spacing="2">RIS</text>
+        </svg>
+        <small>RESIDENCES</small>
+      </a>
+      <p class="tag">Where architecture meets nature.</p>
+    </div>
+    <div>
+      <h3>Explore</h3>
+      <ul>
+        <li><a href="#residences">Residences</a></li>
+        <li><a href="#amenities">Amenities</a></li>
+        <li><a href="#community">Community</a></li>
+        <li><a href="#location">Location</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Visit</h3>
+      <ul>
+        <li><a href="#visit">Book a visit</a></li>
+        <li><a href="tel:+15550142">+1 (555) 0142</a></li>
+        <li><a href="mailto:visit@oris-residences.example">visit@oris-residences.example</a></li>
+      </ul>
+      <p style="margin-top:18px;font-size:.85rem">Demo site. Photos from Unsplash.</p>
+    </div>
+    <p class="legal">© <span id="year">2026</span> ORIS Residences Community. All rights reserved. Details, figures and availability shown are indicative and may change.</p>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu
+  const toggle = document.querySelector('.menu-toggle');
+  const nav = document.getElementById('nav');
+  toggle.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    nav.classList.remove('open'); toggle.setAttribute('aria-expanded', false);
+  }));
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Marquee: duplicate the word group so the loop is seamless
+  const track = document.querySelector('.marquee-track');
+  track.appendChild(track.firstElementChild.cloneNode(true));
+
+  // Count-up numbers when they scroll into view (skipped if reduced motion is on)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target, end = +el.dataset.count, start = performance.now(), dur = 1400;
+        const tick = now => {
+          const t = Math.min((now - start) / dur, 1);
+          el.textContent = Math.round(end * (1 - Math.pow(1 - t, 3)));
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        el.textContent = '0';
+        requestAnimationFrame(tick);
+        io.unobserve(el);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('[data-count]').forEach(el => io.observe(el));
+  }
+
+  // Booking requests are saved to this page's database: bookings/<visitor id>,
+  // holding that visitor's requests. Only the owner and Editors can read them all.
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cap = name => (window.claude && window.claude.use) ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
+
+  async function saveBooking(entry) {
+    const [db, user] = await Promise.all([cap('db'), cap('user')]);
+    const uid = user ? await user.id() : null;
+    if (!db || !uid) return false;
+    const ref = db.doc('bookings/' + uid);
+    const snap = await ref.get();
+    const prev = snap.exists ? (snap.data().requests || []) : [];
+    await ref.set({ name: entry.name, email: entry.email, updatedAt: entry.sentAt, requests: [...prev, entry].slice(-20) });
+    return true;
+  }
+
+  const form = document.getElementById('visit-form');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    let ok = true;
+    const check = (id, test, msg) => {
+      const input = document.getElementById(id), field = input.closest('.field'), err = field.querySelector('.error');
+      const valid = test(input.value.trim());
+      field.classList.toggle('invalid', !valid);
+      err.textContent = valid ? '' : msg;
+      if (!valid && ok) { input.focus(); ok = false; }
+    };
+    check('name', v => v.length > 1, 'Enter your full name.');
+    check('email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Enter an email address, like name@example.com.');
+    if (!ok) return;
+    const val = id => document.getElementById(id).value.trim();
+    const entry = { name: val('name'), email: val('email'), phone: val('phone'), home: val('home'),
+                    date: val('date'), message: val('msg'), sentAt: new Date().toISOString() };
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    let saved = false;
+    try { saved = await saveBooking(entry); } catch (err) { saved = false; }
+    const first = esc(entry.name.split(' ')[0]);
+    form.innerHTML = saved
+      ? '<div class="form-done" role="status" tabindex="-1"><h3>Visit requested</h3><p>Thank you, ' + first +
+        '. We\'ve received your request and will email ' + esc(entry.email) + ' to confirm a time.</p></div>'
+      : '<div class="form-done" role="status" tabindex="-1"><h3>We couldn\'t send your request</h3><p>' + first +
+        ', online booking isn\'t available here. Email visit@oris-residences.example or call +1 (555) 0142 and we\'ll arrange your visit.</p></div>';
+    form.querySelector('.form-done').focus();
+  });
+
+  // Owner/Editor view of all requests
+  (async () => {
+    const [db, user] = await Promise.all([cap('db'), cap('user')]);
+    if (!db || !user) return;
+    let canSee = false;
+    try { canSee = await user.canEdit(); } catch (err) {}
+    if (!canSee) return;
+    const section = document.getElementById('requests'), status = document.getElementById('req-status');
+    const table = document.getElementById('req-table'), body = document.getElementById('req-body');
+    section.hidden = false;
+    const timer = setTimeout(() => { status.textContent = 'Requests can\'t be reached yet. They\'ll appear when the connection returns.'; }, 10000);
+    db.collection('bookings').onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(timer);
+      const rows = [];
+      snap.docs.forEach(d => (d.data().requests || []).forEach(r => rows.push(r)));
+      rows.sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt)));
+      status.textContent = rows.length ? rows.length + (rows.length === 1 ? ' request' : ' requests') + ', newest first.' : 'No requests yet. Fill in the form above to test it.';
+      table.hidden = !rows.length;
+      body.innerHTML = rows.map(r => '<tr><td>' + esc(r.sentAt ? new Date(r.sentAt).toLocaleString() : '') + '</td><td>' + esc(r.name) +
+        '</td><td>' + esc(r.email) + '</td><td>' + esc(r.phone) + '</td><td>' + esc(r.home) + '</td><td>' + esc(r.date) +
+        '</td><td>' + esc(r.message) + '</td></tr>').join('');
+    }, err => { clearTimeout(timer); status.textContent = 'Requests couldn\'t be loaded (' + esc(err && err.code) + ').'; });
+  })();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
