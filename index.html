@@ -82,6 +82,12 @@ button{font:inherit;cursor:pointer;background:none;color:inherit}
 .hero .punch{font-size:1.15rem;font-weight:500;line-height:1.7;margin-top:1.6rem}
 .hero .punch span{color:var(--terracotta)}
 .hero .cta{margin-top:2.6rem}
+/* hero "Book a private visit": subtle polished glow */
+.hero .cta .btn{background:linear-gradient(180deg,#355b43 0%,var(--primary) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px rgba(212,175,55,.45),0 6px 18px -6px rgba(44,77,56,.55),0 0 32px -2px rgba(212,175,55,.6);transition:box-shadow .3s ease,transform .3s ease,background .3s ease}
+.hero .cta .btn:hover{background:linear-gradient(180deg,#3a6349 0%,var(--primary-hover) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(212,175,55,.7),0 10px 24px -8px rgba(44,77,56,.6),0 0 42px 0 rgba(212,175,55,.75);transform:translateY(-1px)}
+.hero .cta .btn:active{transform:translateY(0);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px rgba(212,175,55,.45),0 3px 10px -4px rgba(44,77,56,.5),0 0 24px -3px rgba(212,175,55,.55)}
+.hero .cta .btn:focus-visible{outline:2px solid #D4AF37;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.hero .cta .btn,.hero .cta .btn:hover{transition:none;transform:none}}
 .hero .fine{margin-top:.9rem;color:var(--muted-foreground);font-weight:300}
 
 .hero-visual{position:relative;margin-top:0;border-radius:24px;overflow:hidden;min-height:1040px;background:#d9d2cc url("assets/community-arcade.jpg") center/cover}
