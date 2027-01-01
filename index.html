@@ -880,7 +880,7 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     // soft sand glow over the text side so the copy stays readable
     scrim: { x: 0.32, maxX: 560, y: 0.68, strength: [0.62, 0.32, 0] }, // sits behind the paragraphs, not the heading
     // phones (narrow screens): thicker, calmer ribbons and a lighter glow, so they still show
-    phone: { maxWidth: 700, baseLine: 0.3, thickness: 0.13, scrimRadius: 0.75, scrim: [0.42, 0.18, 0] },
+    phone: { maxWidth: 700, baseLine: 0.3, thickness: 0.17, scrimRadius: 0.75, scrim: [0.42, 0.18, 0] },
   };
 
   const SEGMENTS = 200;
@@ -945,7 +945,7 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     const baseY = h * (isPhone ? ph.baseLine : SETTINGS.baseLine) + verticalSpread;
     const pointerLift = (py - 0.5) * a * 0.3;
     const pointerShift = (px - 0.5) * 1.4;
-    const baseThickness = isPhone ? Math.max(22, w * ph.thickness) : Math.max(22, Math.min(w, h) * 0.088);
+    const baseThickness = isPhone ? Math.max(28, w * ph.thickness) : Math.max(28, Math.min(w, h) * 0.115);
     const spanX = w * 1.12;
     const startX = -w * 0.06;
     let minY = Infinity, maxY = -Infinity;
