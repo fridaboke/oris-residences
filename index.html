@@ -872,9 +872,9 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     speed: 1.4,                     // 1 = the component's default pace
     // each ribbon: [edge, middle, centre] colours
     ribbons: [
-      ["#B35C3B", "#D48A68", "#F0C9B2"], // terracotta
-      ["#5E7F67", "#94B09B", "#D6E3D8"], // garden green
-      ["#B8912A", "#D9BC63", "#F3E3B0"], // gold
+      ["#C9653C", "#E9946B", "#F9D6C0"], // terracotta
+      ["#5C9A6E", "#8FC69E", "#D5EEDC"], // garden green
+      ["#D6A62A", "#EDCB5F", "#FCEDBB"], // gold
     ],
     baseLine: 0.36,                 // where the ribbons sit, as a share of the hero height (0.36 = level with the heading)
     // soft sand glow over the text side so the copy stays readable
@@ -983,7 +983,7 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     grad.addColorStop(0.5, colors[2]);
     grad.addColorStop(0.76, colors[1]);
     grad.addColorStop(1, colors[0]);
-    ctx.globalAlpha = 0.96;
+    ctx.globalAlpha = 1;
     ctx.fillStyle = grad;
     ctx.fill();
 
@@ -991,26 +991,26 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     ctx.save();
     ctx.clip();
     const depth = ctx.createLinearGradient(0, minY, 0, maxY);
-    depth.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+    depth.addColorStop(0, "rgba(255, 255, 255, 0.32)");
     depth.addColorStop(0.45, "rgba(255, 255, 255, 0)");
-    depth.addColorStop(0.78, "rgba(45, 30, 20, 0.1)");
-    depth.addColorStop(1, "rgba(45, 30, 20, 0.24)");
+    depth.addColorStop(0.78, "rgba(45, 30, 20, 0.06)");
+    depth.addColorStop(1, "rgba(45, 30, 20, 0.15)");
     ctx.globalAlpha = 1;
     ctx.fillStyle = depth;
     ctx.fillRect(0, minY - 2, w, maxY - minY + 4);
 
     ctx.beginPath();
     traceCurve(botX, botY);
-    ctx.strokeStyle = "rgba(45, 30, 20, 0.12)";
+    ctx.strokeStyle = "rgba(45, 30, 20, 0.07)";
     ctx.lineWidth = baseThickness * 0.96;
     ctx.stroke();
-    ctx.strokeStyle = "rgba(45, 30, 20, 0.2)";
+    ctx.strokeStyle = "rgba(45, 30, 20, 0.12)";
     ctx.lineWidth = baseThickness * 0.46;
     ctx.stroke();
 
     ctx.beginPath();
     traceCurve(topX, topY);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.26)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.36)";
     ctx.lineWidth = baseThickness * 0.36;
     ctx.stroke();
     ctx.restore();
