@@ -68,7 +68,11 @@ button{font:inherit;cursor:pointer;background:none;color:inherit}
 @media (max-width:900px){.nav-links,.nav-right .login{display:none}.burger{display:inline-flex}}
 
 /* ---------- hero ---------- */
-.hero{background:var(--hero-bg);padding:100px 0 80px}
+.hero{background:var(--hero-bg);padding:0 0 80px}
+.hero-head{position:relative;padding:100px 0 64px;overflow:hidden;isolation:isolate}
+.ribbons{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ribbons canvas{display:block;width:100%;height:100%}
+.hero-copy h1,.hero-copy p{text-shadow:0 1px 18px rgba(244,236,224,.85),0 0 2px rgba(244,236,224,.6)}
 .hero h1{font-size:clamp(2.6rem,6.4vw,4.75rem);line-height:1.05;letter-spacing:-.03em;font-weight:600;max-width:950px}
 .hero h1 em{color:var(--terracotta);font-style:italic;font-weight:600}
 .hero .lead{font-size:clamp(1.25rem,2.2vw,1.72rem);font-weight:300;color:#3e3e46;line-height:1.6;max-width:700px;margin-top:2.2rem}
@@ -78,7 +82,7 @@ button{font:inherit;cursor:pointer;background:none;color:inherit}
 .hero .cta{margin-top:2.6rem}
 .hero .fine{margin-top:.9rem;color:var(--muted-foreground);font-weight:300}
 
-.hero-visual{position:relative;margin-top:56px;border-radius:24px;overflow:hidden;min-height:1040px;background:#d9d2cc url("assets/community-arcade.jpg") center/cover}
+.hero-visual{position:relative;margin-top:0;border-radius:24px;overflow:hidden;min-height:1040px;background:#d9d2cc url("assets/community-arcade.jpg") center/cover}
 .hero-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#d8cfca55,#00000010)}
 .hv-cards{position:absolute;z-index:2;right:40px;top:140px;display:flex;gap:44px;align-items:flex-start}
 .hv-chart{position:absolute;z-index:3;left:230px;right:24px;bottom:110px}
@@ -333,11 +337,12 @@ footer .logo .wm{color:var(--ink-foreground)}
   .logo .wm{font-size:1.45rem}
   .logo svg{width:34px;height:34px}
   .nav-right{gap:.4rem}
-  .hero{padding:56px 0 48px}
+  .hero{padding:0 0 48px}
+  .hero-head{padding:56px 0 40px}
   .hero .lead{margin-top:1.4rem}
   .hero .sub,.hero .punch{font-size:1.02rem}
   .hero .cta .btn{width:100%}
-  .hero-visual{margin-top:36px;padding:14px;border-radius:18px}
+  .hero-visual{padding:14px;border-radius:18px}
   .hv-cards{gap:14px}
   .band{padding:64px 0}
   .avatar-ring{width:120px;height:120px}
@@ -412,14 +417,20 @@ footer .logo .wm{color:var(--ink-foreground)}
 
 <!-- HERO -->
 <section class="hero">
-  <div class="wrap">
-    <h1>Come home to calm, <em>where architecture meets nature.</em></h1>
-    <p class="lead">A community of homes built around courtyards, gardens and natural light.</p>
-    <p class="sub">Made for neighbours who want room to breathe and people to know. Warm stone, timber and planted courtyards give the whole community one calm character.</p>
-    <p class="punch">Every home at ORIS <span>opens onto something green.</span><br>The garden is part of daily life, not just the view from the window.</p>
-    <div class="cta"><a href="#visit" class="btn">Book a private visit <svg><use href="#i-arrow"/></svg></a></div>
-    <p class="fine">Private tours every day. No obligation.</p>
+  <div class="hero-head">
+    <!-- animated silk ribbons, drawn by the script at the end of the page -->
+    <div class="ribbons" aria-hidden="true"><canvas id="ribbons"></canvas></div>
+    <div class="wrap hero-copy">
+      <h1>Come home to calm, <em>where architecture meets nature.</em></h1>
+      <p class="lead">A community of homes built around courtyards, gardens and natural light.</p>
+      <p class="sub">Made for neighbours who want room to breathe and people to know. Warm stone, timber and planted courtyards give the whole community one calm character.</p>
+      <p class="punch">Every home at ORIS <span>opens onto something green.</span><br>The garden is part of daily life, not just the view from the window.</p>
+      <div class="cta"><a href="#visit" class="btn">Book a private visit <svg><use href="#i-arrow"/></svg></a></div>
+      <p class="fine">Private tours every day. No obligation.</p>
+    </div>
+  </div>
 
+  <div class="wrap">
     <div class="hero-visual rv">
       <div class="hv-cards">
         <div class="mock mock-pad" style="width:360px">
@@ -774,7 +785,7 @@ footer .logo .wm{color:var(--ink-foreground)}
       <div><a href="#" class="logo"><svg><use href="#leaf"/></svg><span class="wm">ORIS<small>Residences</small></span></a><p style="margin-top:1rem;font-weight:300;max-width:300px">Where architecture meets nature.</p></div>
       <div><h6>Explore</h6><ul><li><a href="#homes">Residences</a></li><li><a href="#living">Living</a></li><li><a href="#journey">How to buy</a></li></ul></div>
       <div><h6>Visit</h6><ul><li><a href="#visit">Book a visit</a></li><li><a href="tel:+15550142" class="num">+1 (555) 0142</a></li><li><a href="mailto:visit@oris-residences.example">visit@oris-residences.example</a></li></ul></div>
-      <div><h6>More</h6><ul><li><a href="#faq">FAQ</a></li><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li></ul></div>
+      <div><h6>More</h6><ul><li><a href="dashboard.html">Buyer dashboard</a></li><li><a href="#faq">FAQ</a></li><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li></ul></div>
     </div>
     <div class="f-bot"><span>© 2026 ORIS Residences Community. Details, figures and availability shown are indicative and may change.</span><span>Demo site. Photos from Unsplash.</span></div>
   </div>
@@ -840,6 +851,252 @@ document.querySelectorAll(".faq details").forEach(d=>d.addEventListener("toggle"
 // reveal
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
 document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+</script>
+
+<script>
+/* ============================================================
+   Silk ribbons behind the hero text.
+   A plain-JavaScript port of the SilkRibbonCanvas React component
+   (same drawing passes), coloured with the ORIS palette.
+   ============================================================ */
+(function () {
+  const canvas = document.getElementById("ribbons");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return;
+
+  // ---- settings: change these to tune the look ----
+  const SETTINGS = {
+    background: "#f4ece0",          // matches --hero-bg so the edges blend in
+    speed: 0.8,                     // 1 = the component's default pace
+    // each ribbon: [edge, middle, centre] colours
+    ribbons: [
+      ["#B35C3B", "#D48A68", "#F0C9B2"], // terracotta
+      ["#5E7F67", "#94B09B", "#D6E3D8"], // garden green
+      ["#B8912A", "#D9BC63", "#F3E3B0"], // gold
+    ],
+    baseLine: 0.62,                 // where the ribbons sit, as a share of the hero height
+    // soft sand glow over the text side so the copy stays readable
+    scrim: { x: 0.32, maxX: 560, y: 0.42, strength: [0.78, 0.45, 0] },
+  };
+
+  const SEGMENTS = 200;
+  const POINT_COUNT = SEGMENTS + 1;
+  const INV_SEGMENTS = 1 / SEGMENTS;
+  const TWO_PI = Math.PI * 2;
+  const MAX_PIXELS = 3840 * 2160;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Pre-allocated arrays: no garbage created per frame, so motion stays smooth
+  const topX = new Float32Array(POINT_COUNT);
+  const topY = new Float32Array(POINT_COUNT);
+  const sheenY = new Float32Array(POINT_COUNT);
+  const botX = new Float32Array(POINT_COUNT);
+  const botY = new Float32Array(POINT_COUNT);
+
+  const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+  let width = 0, height = 0, elapsed = 0, rafId = 0, running = false, visible = true;
+  let lastTime = performance.now();
+
+  function updateSize() {
+    const parent = canvas.parentElement;
+    width = Math.max(1, parent.clientWidth);
+    height = Math.max(1, parent.clientHeight);
+    // sharp on high-density screens, capped so large monitors stay light
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (width * height))));
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (!running) draw(); // keep a still frame correct after resizing
+  }
+
+  // pointer position relative to the hero, so the ribbons lean towards the cursor
+  function updatePointer(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    if (clientY < r.top || clientY > r.bottom) { pointer.tx = 0.5; pointer.ty = 0.5; return; }
+    pointer.tx = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    pointer.ty = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
+  }
+  const onPointer = (e) => updatePointer(e.clientX, e.clientY);
+  const onTouch = (e) => { const t = e.touches[0]; if (t) updatePointer(t.clientX, t.clientY); };
+  const onLeave = () => { pointer.tx = 0.5; pointer.ty = 0.5; };
+
+  function traceCurve(xArr, yArr) {
+    ctx.moveTo(xArr[0], yArr[0]);
+    for (let i = 1; i < POINT_COUNT; i++) {
+      const px = xArr[i - 1], py = yArr[i - 1];
+      ctx.quadraticCurveTo(px, py, (px + xArr[i]) * 0.5, (py + yArr[i]) * 0.5);
+    }
+    ctx.lineTo(xArr[SEGMENTS], yArr[SEGMENTS]);
+  }
+
+  function drawRibbon(w, h, t, index, total, colors, px, py) {
+    const phaseOffset = index * 0.68;
+    const paceMultiplier = 0.92 + (index % 3) * 0.14;
+    const verticalSpread = (index - (total - 1) / 2) * (h * 0.044);
+    const baseY = h * SETTINGS.baseLine + verticalSpread;
+    const pointerLift = (py - 0.5) * h * 0.3;
+    const pointerShift = (px - 0.5) * 1.4;
+    const baseThickness = Math.max(22, Math.min(w, h) * 0.088);
+    const spanX = w * 1.12;
+    const startX = -w * 0.06;
+    let minY = Infinity, maxY = -Infinity;
+
+    for (let i = 0; i < POINT_COUNT; i++) {
+      const u = i * INV_SEGMENTS;
+      const x = startX + u * spanX;
+      const waveA = Math.sin(u * TWO_PI * 1.05 - t * 1.15 * paceMultiplier + phaseOffset + pointerShift) * (h * 0.13);
+      const waveB = Math.cos(u * TWO_PI * 0.68 + t * 0.78 - phaseOffset * 0.72) * (h * 0.088);
+      const waveC = Math.sin(u * TWO_PI * 1.5 - t * 1.4 + index * 0.95) * (h * 0.022);
+      const dist = u - px;
+      const pull = Math.exp(-dist * dist * 7.0) * pointerLift;
+      const y = baseY + waveA + waveB + waveC + pull;
+      const thicknessWave = 0.62 + 0.38 * Math.sin(u * TWO_PI * 1.15 - t * 1.2 + phaseOffset * 1.15);
+      const halfThick = baseThickness * thicknessWave;
+      const tY = y - halfThick, bY = y + halfThick;
+      if (tY < minY) minY = tY;
+      if (bY > maxY) maxY = bY;
+      topX[i] = x; topY[i] = tY; sheenY[i] = y - halfThick * 0.42; botX[i] = x; botY[i] = bY;
+    }
+
+    // 1. ribbon body
+    ctx.beginPath();
+    traceCurve(topX, topY);
+    ctx.lineTo(botX[SEGMENTS], botY[SEGMENTS]);
+    for (let i = SEGMENTS - 1; i >= 0; i--) {
+      const nx = botX[i + 1], ny = botY[i + 1];
+      ctx.quadraticCurveTo(nx, ny, (nx + botX[i]) * 0.5, (ny + botY[i]) * 0.5);
+    }
+    ctx.lineTo(botX[0], botY[0]);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, baseY - h * 0.24, w, baseY + h * 0.24);
+    grad.addColorStop(0, colors[0]);
+    grad.addColorStop(0.24, colors[1]);
+    grad.addColorStop(0.5, colors[2]);
+    grad.addColorStop(0.76, colors[1]);
+    grad.addColorStop(1, colors[0]);
+    ctx.globalAlpha = 0.96;
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // 2. shading inside the ribbon: darker lower edge, soft satin roll on top
+    ctx.save();
+    ctx.clip();
+    const depth = ctx.createLinearGradient(0, minY, 0, maxY);
+    depth.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+    depth.addColorStop(0.45, "rgba(255, 255, 255, 0)");
+    depth.addColorStop(0.78, "rgba(45, 30, 20, 0.1)");
+    depth.addColorStop(1, "rgba(45, 30, 20, 0.24)");
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = depth;
+    ctx.fillRect(0, minY - 2, w, maxY - minY + 4);
+
+    ctx.beginPath();
+    traceCurve(botX, botY);
+    ctx.strokeStyle = "rgba(45, 30, 20, 0.12)";
+    ctx.lineWidth = baseThickness * 0.96;
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(45, 30, 20, 0.2)";
+    ctx.lineWidth = baseThickness * 0.46;
+    ctx.stroke();
+
+    ctx.beginPath();
+    traceCurve(topX, topY);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.26)";
+    ctx.lineWidth = baseThickness * 0.36;
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. fine sheen thread
+    ctx.beginPath();
+    traceCurve(topX, sheenY);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
+    ctx.lineWidth = Math.max(1, Math.min(w, h) * 0.0018);
+    ctx.globalAlpha = 1;
+    ctx.stroke();
+
+    // 4. crisp underside edge
+    ctx.beginPath();
+    traceCurve(botX, botY);
+    ctx.strokeStyle = "rgba(45, 30, 20, 0.22)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // 5. sharp highlight along the top edge
+    ctx.beginPath();
+    traceCurve(topX, topY);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function drawScrim(w, h) {
+    const sc = SETTINGS.scrim;
+    const cx = Math.min(w * sc.x, sc.maxX);
+    const cy = h * sc.y;
+    const r = Math.max(w, h) * 0.5;
+    const g = ctx.createRadialGradient(cx, cy, r * 0.08, cx, cy, r);
+    g.addColorStop(0, `rgba(244, 236, 224, ${sc.strength[0]})`);
+    g.addColorStop(0.55, `rgba(244, 236, 224, ${sc.strength[1]})`);
+    g.addColorStop(1, `rgba(244, 236, 224, ${sc.strength[2]})`);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function draw() {
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = SETTINGS.background;
+    ctx.fillRect(0, 0, width, height);
+    const n = SETTINGS.ribbons.length;
+    for (let i = 0; i < n; i++) drawRibbon(width, height, elapsed, i, n, SETTINGS.ribbons[i], pointer.x, pointer.y);
+    drawScrim(width, height);
+  }
+
+  function frame(now) {
+    if (!running) return;
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+    const frameScale = dt > 0 ? Math.min(dt * 60, 2.5) : 1;
+    elapsed += 0.015 * SETTINGS.speed * frameScale;
+    const ease = Math.min(0.065 * frameScale, 0.25);
+    pointer.x += (pointer.tx - pointer.x) * ease;
+    pointer.y += (pointer.ty - pointer.y) * ease;
+    draw();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (running || reduceMotion.matches || !visible) return;
+    running = true;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+  function stop() { running = false; cancelAnimationFrame(rafId); }
+
+  // only animate while the hero is on screen
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      visible = entries[0].isIntersecting;
+      visible ? start() : stop();
+    }).observe(canvas.parentElement);
+  }
+
+  // visitors who ask for less motion get one still frame instead
+  reduceMotion.addEventListener?.("change", () => { if (reduceMotion.matches) { stop(); draw(); } else start(); });
+
+  if ("ResizeObserver" in window) new ResizeObserver(updateSize).observe(canvas.parentElement);
+  window.addEventListener("resize", updateSize, { passive: true });
+  window.addEventListener("pointermove", onPointer, { passive: true });
+  window.addEventListener("touchmove", onTouch, { passive: true });
+  document.addEventListener("mouseleave", onLeave, { passive: true });
+
+  updateSize();
+  draw();
+  start();
+})();
 </script>
 </body>
 </html>

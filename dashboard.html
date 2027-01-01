@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My ORIS home | Buyer dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#D4AF37; --terracotta:#B35C3B; --terracotta-soft:#ecd3c8; --forest:#2C4D38; --forest-soft:#e3ece5; --sand:#E6D7C3; --charcoal:#2D2D2D;
+  --bg:#f7f2ea; --card:#fff; --ink:#2D2D2D; --muted:#6b655c; --subtle:#958d82; --border:#e9dfd1; --hover:#f6f0e7;
+  --good:#2f7a4a; --good-bg:#e6f1e9; --warn:#a8641a; --warn-bg:#fbefdf; --plan:#8a8379;
+  --radius:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Jost",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid #9fb8a6;outline-offset:2px}
+::selection{background:var(--forest);color:#fff}
+.num{font-variant-numeric:tabular-nums}
+.serif{font-family:"Marcellus",Georgia,serif;font-weight:400}
+svg.i{width:18px;height:18px;flex:none}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--charcoal);color:#e9e2d6;padding:26px 18px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:.55rem;padding:0 8px}
+.logo svg{width:36px;height:36px;color:var(--gold)}
+.wm{font-family:"Marcellus",serif;font-size:1.55rem;line-height:1;letter-spacing:.08em;display:flex;flex-direction:column}
+.wm small{font-family:"Jost";font-size:.5rem;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin-top:.3rem}
+.tabs{display:grid;gap:4px}
+.tab{display:flex;align-items:center;gap:.8rem;padding:.7rem .9rem;border-radius:10px;color:#bdb5a9;font-weight:500;text-align:left;transition:background .15s,color .15s}
+.tab:hover{background:#3a3936;color:#fff}
+.tab[aria-selected="true"]{background:var(--forest);color:#fff}
+.tab .badge{margin-left:auto;background:var(--terracotta);color:#fff;font-size:.72rem;border-radius:20px;padding:0 .5rem}
+.side-foot{margin-top:auto;background:#3a3936;border-radius:12px;padding:16px;font-size:.85rem;color:#bdb5a9}
+.side-foot b{display:block;color:#fff;font-weight:500;margin-bottom:.2rem}
+.side-foot a{display:inline-flex;margin-top:.7rem;color:var(--gold);font-weight:500}
+
+.main{padding:26px 36px 60px;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:26px;flex-wrap:wrap}
+.top h1{font-size:2rem}
+.top p{color:var(--muted)}
+.who{display:flex;align-items:center;gap:.8rem}
+.demo{font-size:.75rem;color:var(--muted);border:1px dashed #cbbfae;border-radius:20px;padding:.2rem .7rem}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-weight:600;color:var(--forest)}
+.menu{display:none}
+
+/* ---------- cards ---------- */
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:2fr 1fr}
+.g2{grid-template-columns:1fr 1fr}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;min-width:0}
+.card h2{font-size:1rem;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:1rem}
+.card h2 small{font-weight:400;color:var(--muted);font-size:.85rem}
+.stat small{color:var(--muted);font-size:.85rem;display:flex;align-items:center;gap:.4rem}
+.stat b{display:block;font-weight:600;letter-spacing:-.01em;font-size:2rem;line-height:1.15;margin-top:.5rem}
+.stat span{color:var(--muted);font-size:.85rem}
+.meter{height:6px;border-radius:6px;background:var(--hover);margin-top:.9rem;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:6px;background:var(--terracotta)}
+.chip{display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:500;border-radius:20px;padding:.15rem .6rem;white-space:nowrap}
+.chip svg{width:13px;height:13px}
+.chip.good{background:var(--good-bg);color:var(--good)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.next{background:var(--hover);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--forest);color:#fff;border-radius:10px;padding:.6rem 1.1rem;font-weight:500;transition:background .15s}
+.btn:hover{background:#233f2d}
+.btn.ghost{background:none;color:var(--forest);border:1px solid var(--border)}
+.btn.ghost:hover{background:var(--hover)}
+.btn.sm{padding:.4rem .8rem;font-size:.85rem}
+
+/* home hero card */
+.home{display:grid;grid-template-columns:260px 1fr;gap:0;padding:0;overflow:hidden}
+.home img{width:100%;height:100%;object-fit:cover;min-height:220px}
+.home .body{padding:24px 26px}
+.home h3{font-size:1.7rem}
+.kv{display:grid;grid-template-columns:repeat(4,auto);gap:.4rem 2rem;margin-top:1rem;justify-content:start}
+.kv small{color:var(--muted);font-size:.8rem;display:block}
+.kv b{font-weight:500}
+
+/* lists */
+.list{list-style:none}
+.list li{display:flex;gap:.9rem;align-items:flex-start;padding:.85rem 0;border-top:1px solid var(--border)}
+.list li:first-child{border-top:0;padding-top:0}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--forest-soft);color:var(--forest)}
+.dot.t{background:var(--terracotta-soft);color:var(--terracotta)}
+.dot.g{background:#f5ecd0;color:#8a6d12}
+.list b{font-weight:500;display:block}
+.list span{color:var(--muted);font-size:.88rem}
+.list time{margin-left:auto;color:var(--subtle);font-size:.8rem;white-space:nowrap}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th{text-align:left;font-weight:500;color:var(--muted);font-size:.82rem;padding:.6rem .8rem;border-bottom:1px solid var(--border)}
+.tbl td{padding:.8rem;border-bottom:1px solid var(--border)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .r{text-align:right}
+.tbl tbody tr:hover td{background:var(--hover)}
+.scroll{overflow-x:auto}
+
+/* charts */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:"Jost";font-size:11px;fill:var(--muted)}
+.legend{display:flex;gap:1.2rem;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:.45rem}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--terracotta)}
+.legend i.plan{border-top:2px dashed var(--plan)}
+.legend i.box{width:12px;height:12px;border:0;border-radius:3px;background:var(--terracotta)}
+.legend i.box.soft{background:var(--terracotta-soft)}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px #2d2d2d1f;padding:.55rem .75rem;font-size:.82rem;min-width:150px;opacity:0;transition:opacity .1s;z-index:5}
+.tip.on{opacity:1}
+.tip .h{color:var(--muted);margin-bottom:.25rem}
+.tip .row{display:flex;align-items:center;gap:.5rem}
+.tip .row i{width:14px;border-top:2px solid var(--terracotta)}
+.tip .row i.plan{border-top-style:dashed;border-color:var(--plan)}
+.tip .row b{font-weight:600;min-width:40px}
+.tip .row span{color:var(--muted)}
+
+/* steps (choices) */
+.choice{display:grid;grid-template-columns:1fr auto;gap:.2rem 1rem;align-items:center;padding:.9rem 0;border-top:1px solid var(--border)}
+.choice:first-of-type{border-top:0}
+.choice small{color:var(--muted);grid-column:1}
+.swatches{display:flex;gap:.4rem;margin-top:.4rem}
+.swatches i{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--border)}
+
+/* docs */
+.doc{display:flex;align-items:center;gap:1rem;padding:.9rem 0;border-top:1px solid var(--border)}
+.doc:first-of-type{border-top:0}
+.doc .ic{width:40px;height:48px;border-radius:6px;background:var(--hover);display:grid;place-items:center;color:var(--terracotta);font-size:.65rem;font-weight:700}
+.doc b{font-weight:500;display:block}
+.doc span{color:var(--muted);font-size:.85rem}
+.doc .btn{margin-left:auto}
+
+/* messages */
+.thread{display:flex;flex-direction:column;gap:12px;max-height:440px;overflow-y:auto;padding:4px}
+.msg{max-width:70%;padding:.75rem 1rem;border-radius:14px;background:var(--hover);font-size:.93rem}
+.msg small{display:block;color:var(--subtle);font-size:.75rem;margin-top:.3rem}
+.msg.me{align-self:flex-end;background:var(--forest);color:#fff;border-bottom-right-radius:4px}
+.msg.me small{color:#c8d6cc}
+.msg.them{border-bottom-left-radius:4px}
+.compose{display:flex;gap:.6rem;margin-top:16px}
+.compose input{flex:1;font:inherit;border:1px solid var(--border);border-radius:10px;padding:.65rem .9rem;background:#fff}
+.compose input:focus{outline:2px solid #9fb8a6;border-color:transparent}
+
+.panel[hidden]{display:none}
+.mt{margin-top:18px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--charcoal);color:#fff;padding:.7rem 1.1rem;border-radius:10px;font-size:.9rem;opacity:0;transition:.25s;pointer-events:none;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1150px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:260px;z-index:50;transform:translateX(-100%);transition:transform .25s}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax #0006}
+  .menu{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid var(--border);border-radius:10px;background:#fff}
+  .main{padding:18px 16px 48px}
+  .g2{grid-template-columns:1fr}
+  .home{grid-template-columns:1fr}
+  .home img{max-height:200px}
+  .kv{grid-template-columns:repeat(2,auto)}
+  .top h1{font-size:1.6rem}
+}
+@media (max-width:520px){.g4{grid-template-columns:1fr 1fr}.stat b{font-size:1.6rem}.msg{max-width:88%}.demo{display:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="leaf" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M19 31c-6-2-9-8-7-15 6 1 9 7 7 15z" fill="#4f7a5c"/><path d="M21 31c1-7 5-11 11-11-1 6-5 10-11 11z" fill="#7aa585"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-pay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></symbol>
+  <symbol id="i-crane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4l14 3M6 7h14M14 7v5M12 12h4v3h-4zM3 21h8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2-7z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="side" id="side">
+    <a href="index.html" class="logo" aria-label="Back to the ORIS website"><svg><use href="#leaf"/></svg><span class="wm">ORIS<small>Residences</small></span></a>
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab" role="tab" data-tab="overview" aria-selected="true"><svg class="i"><use href="#i-grid"/></svg>Overview</button>
+      <button class="tab" role="tab" data-tab="home" aria-selected="false"><svg class="i"><use href="#i-home"/></svg>My home</button>
+      <button class="tab" role="tab" data-tab="payments" aria-selected="false"><svg class="i"><use href="#i-pay"/></svg>Payments</button>
+      <button class="tab" role="tab" data-tab="build" aria-selected="false"><svg class="i"><use href="#i-crane"/></svg>Build progress</button>
+      <button class="tab" role="tab" data-tab="docs" aria-selected="false"><svg class="i"><use href="#i-doc"/></svg>Documents</button>
+      <button class="tab" role="tab" data-tab="messages" aria-selected="false"><svg class="i"><use href="#i-chat"/></svg>Messages <span class="badge" id="unread">2</span></button>
+    </nav>
+    <div class="side-foot">
+      <b>Your sales advisor</b>
+      Mon–Sat, 9:00–18:00<br><span class="num">+1 (555) 0142</span>
+      <br><a href="#" data-goto="messages">Send a message →</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <button class="menu" id="menu" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
+        <div><h1 class="serif" id="title">Welcome back, Alex</h1><p id="subtitle">Here's where your home stands today.</p></div>
+      </div>
+      <div class="who"><span class="demo">Demo buyer account</span><div class="avatar" aria-hidden="true">AM</div></div>
+    </div>
+
+    <!-- ================= OVERVIEW ================= -->
+    <section class="panel" id="p-overview" role="tabpanel">
+      <div class="grid g4">
+        <div class="card stat"><small><svg class="i"><use href="#i-crane"/></svg>Build progress</small><b class="num">72 %</b><span>2 points ahead of plan</span><div class="meter"><i style="width:72%"></i></div></div>
+        <div class="card stat"><small><svg class="i"><use href="#i-pay"/></svg>Paid so far</small><b class="num">50 %</b><span>6 of 12 payments</span><div class="meter"><i style="width:50%"></i></div></div>
+        <div class="card stat"><small><svg class="i"><use href="#i-cal"/></svg>Next payment</small><b class="num">15 Jan</b><span>Instalment 4 · 5 %</span></div>
+        <div class="card stat"><small><svg class="i"><use href="#i-home"/></svg>Handover</small><b>Q4 2027</b><span>Keys expected in December</span></div>
+      </div>
+
+      <div class="card home mt">
+        <img src="assets/home-courtyard-townhouses.jpg" alt="Courtyard townhouses at ORIS">
+        <div class="body">
+          <span class="chip good"><svg><use href="#i-check"/></svg>Reserved · contract signed</span>
+          <h3 class="serif" style="margin-top:.6rem">Courtyard townhouse, Unit C-12</h3>
+          <p style="color:var(--muted)">Phase 1 · courtyard facing east, close to the children's garden</p>
+          <div class="kv">
+            <div><small>Bedrooms</small><b>3</b></div>
+            <div><small>Bathrooms</small><b>3</b></div>
+            <div><small>Levels</small><b>2</b></div>
+            <div><small>Parking</small><b>2 spaces</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g3 mt">
+        <div class="card">
+          <h2>Construction progress, Phase 1 <small>2026 – 2027</small></h2>
+          <div class="legend" style="margin-bottom:.6rem"><span><i></i>Actual</span><span><i class="plan"></i>Plan</span></div>
+          <div class="chart" id="buildChart1"></div>
+        </div>
+        <div class="card">
+          <h2>Latest updates</h2>
+          <ul class="list">
+            <li><span class="dot t"><svg class="i"><use href="#i-camera"/></svg></span><div><b>New site photos</b><span>Courtyard paving started on your row</span></div><time>2 days ago</time></li>
+            <li><span class="dot"><svg class="i"><use href="#i-check"/></svg></span><div><b>Roof complete</b><span>Milestone payment received, thank you</span></div><time>Nov 28</time></li>
+            <li><span class="dot g"><svg class="i"><use href="#i-doc"/></svg></span><div><b>Interior brochure</b><span>Choose kitchen finishes by Feb 28</span></div><time>Nov 14</time></li>
+            <li><span class="dot"><svg class="i"><use href="#i-cal"/></svg></span><div><b>Site visit day</b><span>Hard-hat tour on Sat 17 Jan, 10:00</span></div><time>Nov 2</time></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid g2 mt">
+        <div class="card">
+          <h2>Payment plan <small>share of home price</small></h2>
+          <div class="legend" style="margin-bottom:.6rem"><span><i class="box"></i>Paid</span><span><i class="box soft"></i>Upcoming</span></div>
+          <div class="chart" id="payChart1"></div>
+        </div>
+        <div class="card">
+          <h2>Coming up</h2>
+          <ul class="list" id="upcoming"></ul>
+          <button class="btn ghost sm" data-goto="payments" style="margin-top:1rem">See all payments</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MY HOME ================= -->
+    <section class="panel" id="p-home" role="tabpanel" hidden>
+      <div class="card home">
+        <img src="assets/home-courtyard-townhouses.jpg" alt="Courtyard townhouses at ORIS">
+        <div class="body">
+          <h3 class="serif">Courtyard townhouse, Unit C-12</h3>
+          <p style="color:var(--muted)">Two levels arranged around an inner courtyard, with light and air from all sides.</p>
+          <div class="kv">
+            <div><small>Phase</small><b>1</b></div><div><small>Orientation</small><b>East courtyard</b></div>
+            <div><small>Outdoor</small><b>Inner courtyard</b></div><div><small>Nearest</small><b>Children's garden</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid g2 mt">
+        <div class="card">
+          <h2>Interior choices <small>2 of 5 confirmed</small></h2>
+          <div class="choice"><b>Floors</b><span class="chip good"><svg><use href="#i-check"/></svg>Confirmed</span><small>Warm oak, living areas · stone, wet rooms<div class="swatches"><i style="background:#b08a5f"></i><i style="background:#d9cdb8"></i></div></small></div>
+          <div class="choice"><b>Wall finish</b><span class="chip good"><svg><use href="#i-check"/></svg>Confirmed</span><small>Lime plaster, sand<div class="swatches"><i style="background:#E6D7C3"></i></div></small></div>
+          <div class="choice"><b>Kitchen</b><span class="chip warn"><svg><use href="#i-clock"/></svg>Due Feb 28</span><small>Choose cabinet colour and worktop</small></div>
+          <div class="choice"><b>Bathrooms</b><span class="chip next">Opens March</span><small>Tiles, fittings and vanity</small></div>
+          <div class="choice"><b>Courtyard planting</b><span class="chip next">Opens May</span><small>Pick from three garden schemes</small></div>
+          <button class="btn sm" style="margin-top:1rem" data-toast="Kitchen choices opened (demo)">Choose kitchen</button>
+        </div>
+        <div class="card">
+          <h2>Rooms</h2>
+          <table class="tbl">
+            <thead><tr><th>Room</th><th>Level</th><th class="r">Count</th></tr></thead>
+            <tbody>
+              <tr><td>Bedrooms</td><td>Upper</td><td class="r num">3</td></tr>
+              <tr><td>Bathrooms</td><td>Both</td><td class="r num">3</td></tr>
+              <tr><td>Living &amp; dining</td><td>Ground</td><td class="r num">1</td></tr>
+              <tr><td>Kitchen</td><td>Ground</td><td class="r num">1</td></tr>
+              <tr><td>Study</td><td>Upper</td><td class="r num">1</td></tr>
+              <tr><td>Parking spaces</td><td>Street level</td><td class="r num">2</td></tr>
+            </tbody>
+          </table>
+          <p style="color:var(--muted);font-size:.85rem;margin-top:1rem">Floor areas are in your floor plan under Documents.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PAYMENTS ================= -->
+    <section class="panel" id="p-payments" role="tabpanel" hidden>
+      <div class="grid g4">
+        <div class="card stat"><small>Paid</small><b class="num">50 %</b><span>6 payments</span></div>
+        <div class="card stat"><small>Still to pay</small><b class="num">50 %</b><span>6 payments</span></div>
+        <div class="card stat"><small>Next due</small><b class="num">15 Jan 2027</b><span>Instalment 4 · 5 %</span></div>
+        <div class="card stat"><small>On handover</small><b class="num">25 %</b><span>When you collect your keys</span></div>
+      </div>
+      <div class="card mt">
+        <h2>Payment plan <small>share of home price, by date</small></h2>
+        <div class="legend" style="margin-bottom:.6rem"><span><i class="box"></i>Paid</span><span><i class="box soft"></i>Upcoming</span></div>
+        <div class="chart" id="payChart2"></div>
+      </div>
+      <div class="card mt">
+        <h2>Schedule <button class="btn sm" data-toast="Payment details sent to your email (demo)">Pay instalment 4</button></h2>
+        <div class="scroll"><table class="tbl num" id="payTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ================= BUILD ================= -->
+    <section class="panel" id="p-build" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Construction progress, Phase 1 <small>actual vs plan</small></h2>
+        <div class="legend" style="margin-bottom:.6rem"><span><i></i>Actual</span><span><i class="plan"></i>Plan</span></div>
+        <div class="chart" id="buildChart2"></div>
+      </div>
+      <div class="grid g2 mt">
+        <div class="card">
+          <h2>Milestones</h2>
+          <div class="scroll"><table class="tbl" id="milestones"></table></div>
+        </div>
+        <div class="card">
+          <h2>Site photos <small>Unit C-12 row</small></h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <img src="assets/community-arcade.jpg" alt="Arched walkway near Unit C-12" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px">
+            <img src="assets/home-courtyard-townhouses.jpg" alt="Courtyard townhouse row" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px">
+            <img src="assets/home-garden-apartments.jpg" alt="Garden planting" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px">
+            <img src="assets/amenity-pool.jpg" alt="Pool deck under construction" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px">
+          </div>
+          <button class="btn ghost sm" style="margin-top:1rem" data-toast="Site visit request sent (demo)"><svg class="i"><use href="#i-cal"/></svg>Book a hard-hat tour</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DOCUMENTS ================= -->
+    <section class="panel" id="p-docs" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Your documents</h2>
+        <div id="docs"></div>
+      </div>
+    </section>
+
+    <!-- ================= MESSAGES ================= -->
+    <section class="panel" id="p-messages" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Sales team <small>usually replies within a day</small></h2>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <form class="compose" id="compose">
+          <label for="msg" style="position:absolute;left:-9999px">Message</label>
+          <input id="msg" placeholder="Write a message…" autocomplete="off">
+          <button class="btn" type="submit"><svg class="i"><use href="#i-send"/></svg>Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- data (demo) ---------- */
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTHS=[...MN.map(m=>m+" 2026"),...MN.map(m=>m+" 2027")];
+const AXIS=i=>i%12===0?MN[i%12]+" ’"+(26+i/12):MN[i%12];
+const PLAN  =[5,10,15,21,27,33,40,46,52,58,64,70,74,78,81,84,87,90,92,94,96,97,99,100];
+const ACTUAL=[4,8,13,19,26,33,40,47,54,60,66,72]; // up to Dec 2026
+const PAYMENTS=[
+ {n:"Reservation deposit",d:"12 Jan 2026",p:5,paid:true},
+ {n:"Contract signing",d:"9 Feb 2026",p:20,paid:true},
+ {n:"Instalment 1",d:"15 Apr 2026",p:5,paid:true},
+ {n:"Instalment 2",d:"15 Jul 2026",p:5,paid:true},
+ {n:"Instalment 3",d:"15 Oct 2026",p:5,paid:true},
+ {n:"Roof complete",d:"28 Nov 2026",p:10,paid:true},
+ {n:"Instalment 4",d:"15 Jan 2027",p:5,due:true},
+ {n:"Instalment 5",d:"15 Apr 2027",p:5},
+ {n:"Instalment 6",d:"15 Jul 2027",p:5},
+ {n:"Instalment 7",d:"15 Sep 2027",p:5},
+ {n:"Instalment 8",d:"15 Oct 2027",p:5},
+ {n:"Final inspection",d:"15 Nov 2027",p:0,info:true},
+ {n:"Handover",d:"Dec 2027",p:25},
+].filter(x=>!x.info);
+const MILESTONES=[["Foundations","Apr 2026","done"],["Structure","Jul 2026","done"],["Roofs","Nov 2026","done"],["Facades & stone","Feb 2027","now"],["Gardens & courtyards","May 2027","now"],["Interiors","Sep 2027","next"],["Clubhouse & pool","Oct 2027","next"],["Handover","Dec 2027","next"]];
+const DOCS=[["PDF","Sale contract","Signed 9 Feb 2026"],["PDF","Floor plan, Unit C-12","Ground and upper level, with areas"],["PDF","Payment schedule","Updated 28 Nov 2026"],["PDF","Receipt, roof milestone","28 Nov 2026"],["PDF","Interior choices brochure","Kitchen, bathrooms and planting"],["PDF","Community guide","Clubhouse, pool and residents' calendar"]];
+const MSGS=[
+ {me:false,t:"Hi Alex, the roof on your row is finished and we've added new site photos to your dashboard.",w:"Nov 28, 10:12"},
+ {me:true,t:"Wonderful, thank you! When can we choose the kitchen?",w:"Nov 28, 18:40"},
+ {me:false,t:"The kitchen selection opens now. You have until 28 February, and you're welcome to see samples at the clubhouse.",w:"Dec 2, 09:05"},
+ {me:false,t:"Reminder: hard-hat tour on Saturday 17 January at 10:00. Shoes with closed toes, please!",w:"Dec 28, 11:30"},
+];
+
+/* ---------- helpers ---------- */
+const el=(tag,attrs={},kids=[])=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==="text")e.textContent=v;else if(k==="cls")e.className=v;else e.setAttribute(k,v)}kids.forEach(c=>e.append(c));return e};
+const NS="http://www.w3.org/2000/svg";
+const s=(tag,attrs={})=>{const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);return e};
+function smooth(pts){let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2,t=.16;d+=` C${p1[0]+(p2[0]-p0[0])*t},${p1[1]+(p2[1]-p0[1])*t} ${p2[0]-(p3[0]-p1[0])*t},${p2[1]-(p3[1]-p1[1])*t} ${p2[0]},${p2[1]}`}return d}
+
+/* ---------- line chart: build progress, crosshair + tooltip ---------- */
+function buildChart(host,H=260){
+  host.replaceChildren();const W=Math.max(300,host.clientWidth),L=40,R=W-10,T=12,B=H-28,x=i=>L+(R-L)*i/(MONTHS.length-1),y=v=>B-(B-T)*v/100;
+  const svg=s("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Phase 1 construction progress: actual 72% at December 2026 against a plan of 70%; plan reaches 100% in December 2027"});
+  [0,25,50,75,100].forEach(v=>{svg.append(s("line",{x1:L,x2:R,y1:y(v),y2:y(v),stroke:"#efe7db"}));const t=s("text",{x:L-8,y:y(v)+4,"text-anchor":"end"});t.textContent=v+"%";svg.append(t)});
+  const step=W<560?6:3;MONTHS.forEach((m,i)=>{if(i%step===0){const t=s("text",{x:x(i),y:B+18,"text-anchor":"middle"});t.textContent=AXIS(i);svg.append(t)}});
+  const todayX=x(ACTUAL.length-1);
+  svg.append(s("line",{x1:todayX,x2:todayX,y1:T,y2:B,stroke:"#d8cdbd","stroke-dasharray":"2 4"}));
+  const tt=s("text",{x:todayX+6,y:T+10});tt.textContent="Today";svg.append(tt);
+  svg.append(s("path",{d:smooth(PLAN.map((v,i)=>[x(i),y(v)])),fill:"none",stroke:"#8a8379","stroke-width":2,"stroke-dasharray":"6 5"}));
+  const ap=ACTUAL.map((v,i)=>[x(i),y(v)]);
+  svg.append(s("path",{d:smooth(ap)+` L${ap.at(-1)[0]},${B} L${L},${B} Z`,fill:"#B35C3B","fill-opacity":".08"}));
+  svg.append(s("path",{d:smooth(ap),fill:"none",stroke:"#B35C3B","stroke-width":2}));
+  svg.append(s("circle",{cx:ap.at(-1)[0],cy:ap.at(-1)[1],r:5,fill:"#B35C3B",stroke:"#fff","stroke-width":2}));
+  // direct labels at line ends
+  const la=s("text",{x:ap.at(-1)[0]-8,y:ap.at(-1)[1]-12,"text-anchor":"end",style:"fill:#2D2D2D;font-weight:600"});la.textContent="Actual 72%";svg.append(la);
+  const lp=s("text",{x:x(PLAN.length-1),y:y(100)-8,"text-anchor":"end",style:"fill:#2D2D2D"});lp.textContent="Plan 100%";svg.append(lp);
+  // hover layer
+  const hair=s("line",{y1:T,y2:B,stroke:"#2D2D2D","stroke-opacity":".25",visibility:"hidden"});svg.append(hair);
+  const dot=s("circle",{r:4,fill:"#B35C3B",stroke:"#fff","stroke-width":2,visibility:"hidden"});svg.append(dot);
+  const hit=s("rect",{x:L,y:T,width:R-L,height:B-T,fill:"transparent",tabindex:0});svg.append(hit);
+  host.append(svg);
+  const tip=el("div",{cls:"tip"});host.append(tip);
+  function show(i){
+    const px=x(i);hair.setAttribute("x1",px);hair.setAttribute("x2",px);hair.setAttribute("visibility","visible");
+    if(i<ACTUAL.length){dot.setAttribute("cx",px);dot.setAttribute("cy",y(ACTUAL[i]));dot.setAttribute("visibility","visible")}else dot.setAttribute("visibility","hidden");
+    tip.replaceChildren(el("div",{cls:"h",text:MONTHS[i]}));
+    if(i<ACTUAL.length)tip.append(el("div",{cls:"row"},[el("i"),el("b",{text:ACTUAL[i]+"%"}),el("span",{text:"Actual"})]));
+    tip.append(el("div",{cls:"row"},[el("i",{cls:"plan"}),el("b",{text:PLAN[i]+"%"}),el("span",{text:"Plan"})]));
+    const r=svg.getBoundingClientRect(),sc=r.width/W,left=px*sc;
+    tip.style.left=Math.min(Math.max(0,left+12),r.width-170)+"px";tip.style.top="8px";tip.classList.add("on");
+  }
+  const idx=e=>{const r=svg.getBoundingClientRect(),vx=(e.clientX-r.left)*W/r.width;return Math.max(0,Math.min(MONTHS.length-1,Math.round((vx-L)/(R-L)*(MONTHS.length-1))))};
+  let cur=ACTUAL.length-1;
+  hit.addEventListener("pointermove",e=>{cur=idx(e);show(cur)});
+  hit.addEventListener("pointerleave",()=>{tip.classList.remove("on");hair.setAttribute("visibility","hidden");dot.setAttribute("visibility","hidden")});
+  hit.addEventListener("focus",()=>show(cur));
+  hit.addEventListener("blur",()=>tip.classList.remove("on"));
+  hit.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){cur=Math.min(MONTHS.length-1,cur+1);show(cur)}if(e.key==="ArrowLeft"){cur=Math.max(0,cur-1);show(cur)}});
+}
+
+/* ---------- bar chart: payments, per-bar tooltip ---------- */
+function payChart(host,H=220){
+  host.replaceChildren();const W=Math.max(300,host.clientWidth),L=36,R=W-6,T=18,B=H-46,n=PAYMENTS.length,band=(R-L)/n,bw=Math.min(34,band-10),max=25,y=v=>B-(B-T)*v/max;
+  const svg=s("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Payment plan: 50% paid across six payments; seven payments remain, the largest being 25% on handover"});
+  [0,10,20].forEach(v=>{svg.append(s("line",{x1:L,x2:R,y1:y(v),y2:y(v),stroke:"#efe7db"}));const t=s("text",{x:L-8,y:y(v)+4,"text-anchor":"end"});t.textContent=v+"%";svg.append(t)});
+  host.append(svg);
+  const tip=el("div",{cls:"tip"});host.append(tip);
+  PAYMENTS.forEach((p,i)=>{
+    const cx=L+band*i+band/2,h=B-y(p.p),x0=cx-bw/2,r=4;
+    const g=s("g",{tabindex:0,style:"cursor:default;outline:none"});
+    // bar with 4px rounded top, square at the baseline
+    g.append(s("path",{d:`M${x0},${B} V${B-h+r} Q${x0},${B-h} ${x0+r},${B-h} H${x0+bw-r} Q${x0+bw},${B-h} ${x0+bw},${B-h+r} V${B} Z`,fill:p.paid?"#B35C3B":"#ecd3c8",stroke:p.due?"#B35C3B":"none","stroke-width":p.due?1.5:0,"stroke-dasharray":p.due?"3 2":""}));
+    g.append(s("rect",{x:L+band*i,y:T,width:band,height:B-T+30,fill:"transparent"}));
+    if(p.p>=10){const t=s("text",{x:cx,y:B-h-6,"text-anchor":"middle",style:"fill:#2D2D2D;font-weight:600"});t.textContent=p.p+"%";g.append(t)}
+    const lab=s("text",{x:cx,y:B+16,"text-anchor":"middle"});lab.textContent=p.d.replace(/^\d+ /,"").replace(/ 20(\d\d)$/,"");if(W<620&&i%2)lab.textContent="";g.append(lab);
+    const showTip=()=>{tip.replaceChildren(el("div",{cls:"h",text:p.d}),el("div",{cls:"row"},[el("b",{text:p.p+"%"}),el("span",{text:p.n+(p.paid?" · paid":p.due?" · due next":"")})]));
+      const r=svg.getBoundingClientRect(),sc=r.width/W;tip.style.left=Math.min(Math.max(0,cx*sc-75),r.width-190)+"px";tip.style.top=Math.max(0,(B-h)*sc-62)+"px";tip.classList.add("on");g.firstChild.setAttribute("opacity",".85")};
+    const hide=()=>{tip.classList.remove("on");g.firstChild.setAttribute("opacity","1")};
+    g.addEventListener("pointerenter",showTip);g.addEventListener("pointerleave",hide);g.addEventListener("focus",showTip);g.addEventListener("blur",hide);
+    svg.append(g);
+  });
+}
+
+/* ---------- tables and lists ---------- */
+function chip(kind,text,icon){const c=el("span",{cls:"chip "+kind});if(icon){const sv=s("svg");const u=s("use",{href:"#"+icon});sv.append(u);c.append(sv)}c.append(text);return c}
+function payTable(){
+  const t=document.getElementById("payTable");
+  t.append(el("thead",{},[el("tr",{},[el("th",{text:"Payment"}),el("th",{text:"Date"}),el("th",{cls:"r",text:"Share"}),el("th",{text:"Status"})])]));
+  const tb=el("tbody");let sum=0;
+  PAYMENTS.forEach(p=>{sum+=p.p;tb.append(el("tr",{},[el("td",{text:p.n}),el("td",{text:p.d}),el("td",{cls:"r",text:p.p+" %"}),el("td",{},[p.paid?chip("good","Paid","i-check"):p.due?chip("warn","Due next","i-clock"):chip("next","Upcoming")])]))});
+  tb.append(el("tr",{},[el("td",{},[el("b",{text:"Total"})]),el("td"),el("td",{cls:"r"},[el("b",{text:sum+" %"})]),el("td")]));
+  t.append(tb);
+}
+function upcoming(){
+  const ul=document.getElementById("upcoming");
+  PAYMENTS.filter(p=>!p.paid).slice(0,3).forEach((p,i)=>{
+    const dot=el("span",{cls:"dot"+(i===0?" t":"")});const sv=s("svg",{class:"i"});sv.append(s("use",{href:"#i-pay"}));dot.append(sv);
+    ul.append(el("li",{},[dot,el("div",{},[el("b",{text:p.n+" · "+p.p+" %"}),el("span",{text:i===0?"Due next":"Scheduled"})]),el("time",{text:p.d})]));
+  });
+  const dot=el("span",{cls:"dot g"});const sv=s("svg",{class:"i"});sv.append(s("use",{href:"#i-cal"}));dot.append(sv);
+  ul.append(el("li",{},[dot,el("div",{},[el("b",{text:"Hard-hat site tour"}),el("span",{text:"Meet at the sales gallery"})]),el("time",{text:"17 Jan 2027"})]));
+}
+function milestones(){
+  const t=document.getElementById("milestones");
+  t.append(el("thead",{},[el("tr",{},[el("th",{text:"Stage"}),el("th",{text:"Finish"}),el("th",{text:"Status"})])]));
+  const tb=el("tbody");
+  MILESTONES.forEach(([n,d,st])=>tb.append(el("tr",{},[el("td",{text:n}),el("td",{text:d}),el("td",{},[st==="done"?chip("good","Done","i-check"):st==="now"?chip("warn","In progress","i-clock"):chip("next","Next")])])));
+  t.append(tb);
+}
+function docs(){
+  const host=document.getElementById("docs");
+  DOCS.forEach(([ext,n,sub])=>{const b=el("button",{cls:"btn ghost sm","data-toast":`"${n}" downloaded (demo)`});const sv=s("svg",{class:"i"});sv.append(s("use",{href:"#i-down"}));b.append(sv,"Download");
+    host.append(el("div",{cls:"doc"},[el("div",{cls:"ic",text:ext}),el("div",{},[el("b",{text:n}),el("span",{text:sub})]),b]))});
+}
+function thread(){
+  const th=document.getElementById("thread");th.replaceChildren();
+  MSGS.forEach(m=>th.append(el("div",{cls:"msg "+(m.me?"me":"them")},[document.createTextNode(m.t),el("small",{text:(m.me?"You · ":"Sales team · ")+m.w})])));
+  th.scrollTop=th.scrollHeight;
+}
+
+/* ---------- tabs ---------- */
+const TITLES={overview:["Welcome back, Alex","Here's where your home stands today."],home:["My home","Unit C-12 and your interior choices."],payments:["Payments","Your plan, what's paid and what's next."],build:["Build progress","How Phase 1 is coming along."],docs:["Documents","Contracts, plans and receipts in one place."],messages:["Messages","Talk to your sales advisor."]};
+function go(name){
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===name));
+  document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!=="p-"+name);
+  document.getElementById("title").textContent=TITLES[name][0];
+  document.getElementById("subtitle").textContent=TITLES[name][1];
+  if(name==="messages"){document.getElementById("unread").style.display="none";thread()}
+  document.getElementById("side").classList.remove("open");
+  history.replaceState(null,"","#"+name);
+  scrollTo({top:0});
+  if(typeof charts==="function")charts();
+}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>go(t.dataset.tab)));
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-goto]");if(g){e.preventDefault();go(g.dataset.goto)}
+  const t=e.target.closest("[data-toast]");if(t)toast(t.dataset.toast);
+});
+document.getElementById("menu").addEventListener("click",()=>document.getElementById("side").classList.add("open"));
+document.getElementById("side").addEventListener("click",e=>{if(e.target.id==="side")e.currentTarget.classList.remove("open")});
+
+function toast(text){const t=document.getElementById("toast");t.textContent=text;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200)}
+
+document.getElementById("compose").addEventListener("submit",e=>{
+  e.preventDefault();const i=document.getElementById("msg"),v=i.value.trim();if(!v)return;
+  const now=new Date();MSGS.push({me:true,t:v,w:"Today, "+now.toTimeString().slice(0,5)});i.value="";thread();
+  setTimeout(()=>{MSGS.push({me:false,t:"Thanks, Alex! Your advisor will reply soon. (Demo reply)",w:"Today, "+new Date().toTimeString().slice(0,5)});thread()},900);
+});
+
+/* ---------- render ---------- */
+function charts(){
+  // draw only the charts in the visible tab (hidden ones have no width yet)
+  [["buildChart1",b=>buildChart(b,260)],["buildChart2",b=>buildChart(b,320)],["payChart1",b=>payChart(b,240)],["payChart2",b=>payChart(b,260)]]
+    .forEach(([id,f])=>{const h=document.getElementById(id);if(h.offsetParent)f(h)});
+}
+payTable();upcoming();milestones();docs();
+const start=location.hash.slice(1);if(TITLES[start])go(start);
+charts();
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(charts,120)});
+</script>
+</body>
+</html>
