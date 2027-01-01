@@ -879,6 +879,8 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     baseLine: 0.36,                 // where the ribbons sit, as a share of the hero height (0.36 = level with the heading)
     // soft sand glow over the text side so the copy stays readable
     scrim: { x: 0.32, maxX: 560, y: 0.68, strength: [0.62, 0.32, 0] }, // sits behind the paragraphs, not the heading
+    // phones (narrow screens): thicker, calmer ribbons and a lighter glow, so they still show
+    phone: { maxWidth: 700, baseLine: 0.3, thickness: 0.13, scrimRadius: 0.75, scrim: [0.42, 0.18, 0] },
   };
 
   const SEGMENTS = 200;
@@ -936,11 +938,14 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
   function drawRibbon(w, h, t, index, total, colors, px, py) {
     const phaseOffset = index * 0.68;
     const paceMultiplier = 0.92 + (index % 3) * 0.14;
-    const verticalSpread = (index - (total - 1) / 2) * (h * 0.044);
-    const baseY = h * SETTINGS.baseLine + verticalSpread;
-    const pointerLift = (py - 0.5) * h * 0.3;
+    const ph = SETTINGS.phone, isPhone = w <= ph.maxWidth;
+    // on a tall, narrow phone hero, size the waves from the width so they don't swing too steeply
+    const a = isPhone ? Math.min(h, w * 1.1) : h;
+    const verticalSpread = (index - (total - 1) / 2) * (a * 0.044);
+    const baseY = h * (isPhone ? ph.baseLine : SETTINGS.baseLine) + verticalSpread;
+    const pointerLift = (py - 0.5) * a * 0.3;
     const pointerShift = (px - 0.5) * 1.4;
-    const baseThickness = Math.max(22, Math.min(w, h) * 0.088);
+    const baseThickness = isPhone ? Math.max(22, w * ph.thickness) : Math.max(22, Math.min(w, h) * 0.088);
     const spanX = w * 1.12;
     const startX = -w * 0.06;
     let minY = Infinity, maxY = -Infinity;
@@ -948,9 +953,9 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     for (let i = 0; i < POINT_COUNT; i++) {
       const u = i * INV_SEGMENTS;
       const x = startX + u * spanX;
-      const waveA = Math.sin(u * TWO_PI * 1.05 - t * 1.15 * paceMultiplier + phaseOffset + pointerShift) * (h * 0.13);
-      const waveB = Math.cos(u * TWO_PI * 0.68 + t * 0.78 - phaseOffset * 0.72) * (h * 0.088);
-      const waveC = Math.sin(u * TWO_PI * 1.5 - t * 1.4 + index * 0.95) * (h * 0.022);
+      const waveA = Math.sin(u * TWO_PI * 1.05 - t * 1.15 * paceMultiplier + phaseOffset + pointerShift) * (a * 0.13);
+      const waveB = Math.cos(u * TWO_PI * 0.68 + t * 0.78 - phaseOffset * 0.72) * (a * 0.088);
+      const waveC = Math.sin(u * TWO_PI * 1.5 - t * 1.4 + index * 0.95) * (a * 0.022);
       const dist = u - px;
       const pull = Math.exp(-dist * dist * 7.0) * pointerLift;
       const y = baseY + waveA + waveB + waveC + pull;
@@ -1037,11 +1042,13 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     const sc = SETTINGS.scrim;
     const cx = Math.min(w * sc.x, sc.maxX);
     const cy = h * sc.y;
-    const r = Math.max(w, h) * 0.5;
+    const isPhone = w <= SETTINGS.phone.maxWidth;
+    const r = isPhone ? w * SETTINGS.phone.scrimRadius : Math.max(w, h) * 0.5;
+    const st = isPhone ? SETTINGS.phone.scrim : sc.strength;
     const g = ctx.createRadialGradient(cx, cy, r * 0.08, cx, cy, r);
-    g.addColorStop(0, `rgba(244, 236, 224, ${sc.strength[0]})`);
-    g.addColorStop(0.55, `rgba(244, 236, 224, ${sc.strength[1]})`);
-    g.addColorStop(1, `rgba(244, 236, 224, ${sc.strength[2]})`);
+    g.addColorStop(0, `rgba(244, 236, 224, ${st[0]})`);
+    g.addColorStop(0.55, `rgba(244, 236, 224, ${st[1]})`);
+    g.addColorStop(1, `rgba(244, 236, 224, ${st[2]})`);
     ctx.globalAlpha = 1;
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
