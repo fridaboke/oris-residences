@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ORIS Residences | Where architecture meets nature</title>
+<link rel="artifact-thumbnail" href="assets/thumb.jpg">
+<meta name="claude:search" content="A landing page for ORIS Residences, a residential community where architecture meets nature. Visitors compare home types, follow the buying steps and payment plan, walk through 3D tours of the homes and shared spaces, and fill in a form to book a visit. Cream, forest green, terracotta and gold with flowing ribbons and an elegant Roman serif. A real estate or property development website.">
+<meta name="description" content="ORIS Residences is a residential community where architecture meets nature. Explore the homes in 3D and book a visit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -289,6 +292,39 @@ section.s{padding:110px 0}
 .qbox small{display:block;color:var(--ink-muted);margin-top:.2rem}
 .qbox p{color:var(--ink-muted);font-weight:300;font-size:1.1rem;margin-top:.6rem}
 @media (max-width:700px){.plan{padding:40px 24px}}
+
+/* ---------- booking form ---------- */
+.book{display:grid;grid-template-columns:1fr 1.5fr;gap:50px;margin-top:56px;padding:50px;background:#fff;border:1px solid var(--border);border-radius:24px}
+#visit{scroll-margin-top:56px} /* keep the heading clear of the top menu */
+.book>*{min-width:0}
+.book h3,.requests h2{font-family:"Marcellus",Georgia,serif;font-weight:400}
+.book h3{font-size:1.75rem;line-height:1.25}
+.book .say{color:var(--muted-foreground);margin-top:.7rem;max-width:34ch}
+.book .lines{display:grid;gap:.4rem;margin-top:1.6rem;font-weight:500}
+.book .lines a{overflow-wrap:anywhere}
+.book .lines a:hover{color:var(--terracotta)}
+.bform{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field{display:grid;gap:.4rem;align-content:start}
+.field.full,.form-foot,.form-done{grid-column:1/-1}
+.field label{font-weight:500}
+.field input,.field select,.field textarea{width:100%;min-height:48px;font:400 1rem/1.4 "Jost",sans-serif;color:var(--foreground);background:var(--background);border:1px solid #cfc3b2;border-radius:.6rem;padding:.65rem .85rem}
+.field textarea{min-height:104px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--primary);outline-offset:0;border-color:transparent}
+.field.invalid input{border-color:var(--terracotta)}
+.field .error{color:#94482C;font-size:.92rem}
+.field .error:empty{display:none}
+.form-foot{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+.form-foot small{color:var(--muted-foreground);font-size:.92rem}
+.btn:disabled{opacity:.65;cursor:default}
+.form-done{background:var(--primary);color:#fff;border-radius:16px;padding:28px}
+.form-done p{margin-top:.5rem;color:#e9efe9}
+.requests{padding:80px 0 0}
+.requests h2{font-size:2.2rem}
+.requests .lead{color:var(--muted-foreground);margin-top:.4rem}
+.req-status{margin:1.2rem 0}
+#req-table{min-width:820px;background:#fff}
+@media (max-width:860px){.book{grid-template-columns:1fr;gap:28px;padding:28px 20px}}
+@media (max-width:520px){.bform{grid-template-columns:1fr}.form-foot .btn{width:100%}}
 
 /* ---------- faq ---------- */
 .faq{margin-top:48px;border-top:1px solid var(--border)}
@@ -740,6 +776,51 @@ footer .logo .wm{color:var(--ink-foreground)}
   <div class="wrap">
     <h2 class="h2 rv">Come and see it<br>for yourself.</h2>
     <p class="lede rv" style="line-height:1.75">Walk the gardens, step inside a show home and ask us anything.<br>Reserve the day you find the one.</p>
+    <div class="book" id="book">
+      <div>
+        <h3>Book your private visit.</h3>
+        <p class="say">Tell us when suits you and we'll arrange it. Prefer to talk? Call or write to us.</p>
+        <div class="lines"><a href="tel:+15550142" class="num">+1 (555) 0142</a><a href="mailto:visit@oris-residences.example">visit@oris-residences.example</a></div>
+      </div>
+      <form id="visit-form" class="bform" novalidate>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" autocomplete="name" required>
+          <span class="error" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel">
+          <span class="error" aria-live="polite"></span>
+        </div>
+        <div class="field full">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <span class="error" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="home">Home you're interested in</label>
+          <select id="home" name="home">
+            <option>Not sure yet</option>
+            <option>Garden apartment</option>
+            <option>Courtyard townhouse</option>
+            <option>Terrace villa</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="date">Preferred visit date</label>
+          <input id="date" name="date" type="date">
+        </div>
+        <div class="field full">
+          <label for="msg">Anything we should know? <span style="font-weight:400;color:var(--muted-foreground)">(optional)</span></label>
+          <textarea id="msg" name="msg"></textarea>
+        </div>
+        <div class="form-foot">
+          <button class="btn" type="submit">Book my visit</button>
+          <small>We'll only use your details to arrange your visit.</small>
+        </div>
+      </form>
+    </div>
     <div class="pricing rv">
       <div class="plan">
         <div class="nm">Private visit</div>
@@ -753,7 +834,7 @@ footer .logo .wm{color:var(--ink-foreground)}
           <li><svg><use href="#i-check"/></svg>A look at the clubhouse, pool and wellness studio</li>
           <li><svg><use href="#i-check"/></svg>Any day of the week, at a time that suits you</li>
         </ul>
-        <a href="mailto:visit@oris-residences.example?subject=Private%20visit" class="btn">Book my visit</a>
+        <a href="#visit" class="btn">Book my visit</a>
       </div>
       <div class="plan prem">
         <div class="nm">Reserve your home</div>
@@ -784,6 +865,21 @@ footer .logo .wm{color:var(--ink-foreground)}
       <details><summary>What amenities are included?<svg class="ic"><use href="#i-plus"/></svg></summary><p class="ans">A clubhouse and lounge, a lap pool and family pool, a wellness studio, a children's garden, a walking and cycling loop, and 24-hour concierge and security.</p></details>
       <details><summary>Is the community secure?<svg class="ic"><use href="#i-plus"/></svg></summary><p class="ans">Yes. ORIS is gated, with a staffed entrance around the clock. Deliveries are handled and guests are welcomed at the concierge.</p></details>
       <details><summary>Where is ORIS?<svg class="ic"><use href="#i-plus"/></svg></summary><p class="ans">On a quiet green edge of the city: about 5 minutes from international schools, 10 from shopping and dining, 15 from the business district and 25 from the airport.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- Booking requests: shown only to the owner and Editors -->
+<section class="requests" id="requests" aria-labelledby="req-title" hidden>
+  <div class="wrap">
+    <h2 id="req-title">Booking requests</h2>
+    <p class="lead">Only you and the page's Editors can see this section. New requests appear here as they come in.</p>
+    <p class="req-status" id="req-status">Loading requests…</p>
+    <div class="scroll-x">
+      <table class="tbl" id="req-table" hidden>
+        <thead><tr><th>Received</th><th>Name</th><th>Email</th><th>Phone</th><th>Home</th><th>Visit date</th><th>Message</th></tr></thead>
+        <tbody id="req-body"></tbody>
+      </table>
     </div>
   </div>
 </section>
@@ -1134,6 +1230,80 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
 })();
 </script>
 <script>
+(function(){
+  // Booking requests are saved to this page's database: bookings/<visitor id>,
+  // holding that visitor's requests. Only the owner and Editors can read them all.
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cap = name => (window.claude && window.claude.use) ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
+
+  async function saveBooking(entry) {
+    const [db, user] = await Promise.all([cap('db'), cap('user')]);
+    const uid = user ? await user.id() : null;
+    if (!db || !uid) return false;
+    const ref = db.doc('bookings/' + uid);
+    const snap = await ref.get();
+    const prev = snap.exists ? (snap.data().requests || []) : [];
+    await ref.set({ name: entry.name, email: entry.email, updatedAt: entry.sentAt, requests: [...prev, entry].slice(-20) });
+    return true;
+  }
+
+  const form = document.getElementById('visit-form');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    let ok = true;
+    const check = (id, test, msg) => {
+      const input = document.getElementById(id), field = input.closest('.field'), err = field.querySelector('.error');
+      const valid = test(input.value.trim());
+      field.classList.toggle('invalid', !valid);
+      err.textContent = valid ? '' : msg;
+      if (!valid && ok) { input.focus(); ok = false; }
+    };
+    check('name', v => v.length > 1, 'Enter your full name.');
+    check('email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Enter an email address, like name@example.com.');
+    if (!ok) return;
+    const val = id => document.getElementById(id).value.trim();
+    const entry = { name: val('name'), email: val('email'), phone: val('phone'), home: val('home'),
+                    date: val('date'), message: val('msg'), sentAt: new Date().toISOString() };
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    let saved = false;
+    try { saved = await saveBooking(entry); } catch (err) { saved = false; }
+    const first = esc(entry.name.split(' ')[0]);
+    form.innerHTML = saved
+      ? '<div class="form-done" role="status" tabindex="-1"><h3>Visit requested</h3><p>Thank you, ' + first +
+        '. We\'ve received your request and will email ' + esc(entry.email) + ' to confirm a time.</p></div>'
+      : '<div class="form-done" role="status" tabindex="-1"><h3>We couldn\'t send your request</h3><p>' + first +
+        ', online booking isn\'t available here. Email visit@oris-residences.example or call +1 (555) 0142 and we\'ll arrange your visit.</p></div>';
+    form.querySelector('.form-done').focus();
+  });
+
+  // Owner/Editor view of all requests
+  (async () => {
+    const [db, user] = await Promise.all([cap('db'), cap('user')]);
+    if (!db || !user) return;
+    let canSee = false;
+    try { canSee = await user.canEdit(); } catch (err) {}
+    if (!canSee) return;
+    const section = document.getElementById('requests'), status = document.getElementById('req-status');
+    const table = document.getElementById('req-table'), body = document.getElementById('req-body');
+    section.hidden = false;
+    const timer = setTimeout(() => { status.textContent = 'Requests can\'t be reached yet. They\'ll appear when the connection returns.'; }, 10000);
+    db.collection('bookings').onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(timer);
+      const rows = [];
+      snap.docs.forEach(d => (d.data().requests || []).forEach(r => rows.push(r)));
+      rows.sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt)));
+      status.textContent = rows.length ? rows.length + (rows.length === 1 ? ' request' : ' requests') + ', newest first.' : 'No requests yet. Fill in the form above to test it.';
+      table.hidden = !rows.length;
+      body.innerHTML = rows.map(r => '<tr><td>' + esc(r.sentAt ? new Date(r.sentAt).toLocaleString() : '') + '</td><td>' + esc(r.name) +
+        '</td><td>' + esc(r.email) + '</td><td>' + esc(r.phone) + '</td><td>' + esc(r.home) + '</td><td>' + esc(r.date) +
+        '</td><td>' + esc(r.message) + '</td></tr>').join('');
+    }, err => { clearTimeout(timer); status.textContent = 'Requests couldn\'t be loaded (' + esc(err && err.code) + ').'; });
+  })();
+})();
+</script>
+
+<script>
 /* 3D tour launcher: shows the photo straight away, then loads the 3D files the first time a tour is opened */
 (function(){
   const INFO={
@@ -1145,11 +1315,11 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     lobby:["Lobby & concierge","Where you arrive."]
   };
   const d=document.getElementById("tour"),$=s=>d.querySelector(s);
-  let ready=null,turn=0;
+  let ready=null,turn=0,now=null;
   const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error("Could not load "+src))};document.head.append(s)});
   const files=()=>ready||(ready=(async()=>{for(const f of ["three.bundle","kit","scenes","tour"])await load("assets/tour/"+f+".js")})().catch(e=>{ready=null;throw e}));
   async function openTour(key,card){
-    const me=++turn;
+    const me=++turn;now=key;
     $("h2").textContent=INFO[key][0];$(".t-sub").textContent=INFO[key][1];
     $(".t-poster").src=card.querySelector("img").src;
     d.className="is-loading";$(".t-status").textContent="Opening the 3D tour…";
@@ -1168,10 +1338,12 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
   document.querySelectorAll("[data-tour]").forEach(a=>a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();openTour(a.dataset.tour,a)}));
   d.addEventListener("close",()=>{turn++;document.documentElement.style.overflow="";if(window.OrisTour)OrisTour.stop()});
   $(".t-close").addEventListener("click",()=>d.close());
-  $(".t-book").addEventListener("click",()=>d.close());
+  const HOME={garden:"Garden apartment",townhouse:"Courtyard townhouse",villa:"Terrace villa"};
+  $(".t-book").addEventListener("click",()=>{const f=document.getElementById("home");if(f&&HOME[now]){f.value=HOME[now];f.dispatchEvent(new Event("input",{bubbles:true}))}d.close()});
   // a link ending in #tour-garden (and so on) opens that tour directly
   const k=location.hash.replace("#tour-","");if(Object.hasOwn(INFO,k))openTour(k,document.querySelector(`[data-tour="${k}"]`));
 })();
 </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
