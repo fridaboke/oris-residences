@@ -783,6 +783,7 @@ footer .logo .wm{color:var(--ink-foreground)}
         <div class="lines"><a href="tel:+15550142" class="num">+1 (555) 0142</a><a href="mailto:visit@oris-residences.example">visit@oris-residences.example</a></div>
       </div>
       <form id="visit-form" class="bform" novalidate>
+        <input type="checkbox" name="botcheck" id="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <div class="field">
           <label for="name">Full name</label>
           <input id="name" name="name" autocomplete="name" required>
@@ -1247,6 +1248,27 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     return true;
   }
 
+  // On the public website there is no database, so the booking is emailed through Web3Forms.
+  // This is the access key from web3forms.com. It is made to be public;
+  // it only lets this form send to the email address it was created with.
+  const EMAIL_KEY = '37e9891f-ec61-40e1-a0c7-71638ffb9d5e';
+  async function emailBooking(entry) {
+    if (!EMAIL_KEY) return false;
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({
+        access_key: EMAIL_KEY, subject: 'ORIS visit request: ' + entry.name, from_name: 'ORIS website',
+        name: entry.name, email: entry.email, phone: entry.phone || 'Not given', home: entry.home,
+        visit_date: entry.date || 'Not given', message: entry.message || 'None',
+        botcheck: form.querySelector('[name=botcheck]').checked
+      })
+    });
+    const out = await res.json();
+    return res.ok && out.success === true;
+  }
+
   const form = document.getElementById('visit-form');
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -1268,6 +1290,7 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
     btn.disabled = true; btn.textContent = 'Sending…';
     let saved = false;
     try { saved = await saveBooking(entry); } catch (err) { saved = false; }
+    if (!saved) { try { saved = await emailBooking(entry); } catch (err) { saved = false; } }
     const first = esc(entry.name.split(' ')[0]);
     form.innerHTML = saved
       ? '<div class="form-done" role="status" tabindex="-1"><h3>Visit requested</h3><p>Thank you, ' + first +
