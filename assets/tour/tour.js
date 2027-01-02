@@ -1,190 +1,138 @@
 /* ============================================================
-   ORIS 3D tour, part 3 of 3: the viewer.
-   Draws the place, moves the visitor and runs the buttons.
+   ORIS photo tour.
+   Each stop is one real 360° photo wrapped around the visitor.
+   To use your own photos: put <name>-4k.webp (4096 x 2048) and
+   <name>-8k.webp (8192 x 4096) in assets/tour/photos and change
+   the names in places.js.
    ============================================================ */
 window.OrisTour = (function () {
-  const T = window.THREE, EYE = 1.6, PI = Math.PI;
+  const PI = Math.PI, RAD = PI / 180, $ = (s) => document.querySelector("#tour " + s);
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), touch = matchMedia("(pointer: coarse)").matches;
-  const $ = (s) => document.querySelector("#tour " + s);
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
+  const src = (f, size) => `assets/tour/photos/${f}-${size}.webp`;
 
-  let ren, cam, scene, sun, env, sky, place = null, builtKey = null, raf = 0, open = false, dirty = true, last = 0, ratio = 1, slow = 0;
-  const me = { x: 0, z: 0, yaw: 0, pitch: 0, vy: 0, vp: 0 }, plan = { on: false, a: 0.5, e: 0.95, d: 20, t: 0 }, keys = {};
-  let trip = null, guided = null, here = null, ring, labels = [];
+  let gl, loc, maxTex = 4096, stops = [], here = -1, open = false, dirty = true, raf = 0, last = 0, job = 0, zoom = 1, aspect = 1;
+  let now = null, old = null, fade = 1;                  // the photo on screen, and the one fading out
+  const me = { yaw: 0, pitch: 0, vy: 0, vp: 0 }, keys = {};
+  let guided = null, sign = null;
 
+  /* ---------- drawing a photo all around the visitor ---------- */
+  const VERT = "attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}";
+  const FRAG = `precision highp float;varying vec2 v;uniform sampler2D a,b;uniform vec4 va,vb;uniform float mixing,aspect;
+  vec3 look(sampler2D t,vec4 c){vec3 d=normalize(vec3(v.x*c.z*aspect,v.y*c.z,-1.));
+    float s=sin(c.y),k=cos(c.y);d=vec3(d.x,d.y*k-d.z*s,d.y*s+d.z*k);
+    return texture2D(t,vec2(c.x+atan(d.x,-d.z)/6.28318531,.5-asin(clamp(d.y,-1.,1.))/3.14159265)).rgb;}
+  void main(){vec3 n=look(b,vb);if(mixing<1.)n=mix(look(a,va),n,mixing);gl_FragColor=vec4(n,1.);}`;
   function setup() {
-    if (ren) return;
-    ren = new T.WebGLRenderer({ canvas: $("canvas"), antialias: true, powerPreference: "high-performance" });
-    ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 0.92;
-    ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.shadowMap.autoUpdate = false;
-    cam = new T.PerspectiveCamera(68, 1, 0.06, 260); cam.rotation.order = "YXZ";
-    // one painted sky gives the background, the soft fill light and the reflections
-    const c = window.OrisKit.canvasOf(1024, 512), x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 512);
-    [[0, "#5f9bd0"], [0.28, "#8fbde0"], [0.44, "#cfe0e6"], [0.5, "#f4e8d4"], [0.52, "#cbbd98"], [1, "#a8916c"]].forEach((s) => g.addColorStop(...s)); x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
-    let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 15; i++) { const cx = r() * 1024, cy = 95 + r() * 110, w = 40 + r() * 80; for (let j = 0; j < 26; j++) { const px = cx + (r() - 0.5) * w * 2, py = cy + (r() - 0.5) * w * 0.3, q = w * (0.14 + r() * 0.26); for (const o of [-1024, 0, 1024]) { const b = x.createRadialGradient(px + o, py, 0, px + o, py, q); b.addColorStop(0, "rgba(255,252,246,.17)"); b.addColorStop(1, "rgba(255,252,246,0)"); x.fillStyle = b; x.fillRect(px + o - q, py - q, q * 2, q * 2); } } }
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-    sky = new T.Mesh(new T.SphereGeometry(200, 40, 24), new T.MeshBasicMaterial({ map: t, side: T.BackSide, fog: false, toneMapped: false }));
-    const pm = new T.PMREMGenerator(ren), es = new T.Scene(); es.add(sky); env = pm.fromScene(es, 0.02, 1, 400).texture; pm.dispose();
-    controls();
+    if (gl && !gl.isContextLost()) return;
+    const c = $("canvas"), first = !gl;
+    gl = c.getContext("webgl", { antialias: false, alpha: false, powerPreference: "high-performance" });
+    if (!gl || gl.isContextLost()) { gl = null; throw new Error("This browser can't show 360° photos"); }
+    const prog = gl.createProgram();
+    for (const [type, code] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(prog, s); }
+    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const p = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+    loc = {}; for (const n of ["a", "b", "va", "vb", "mixing", "aspect"]) loc[n] = gl.getUniformLocation(prog, n);
+    gl.uniform1i(loc.a, 0); gl.uniform1i(loc.b, 1); maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE); now = old = null;
+    if (first) { controls(); c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); now = old = null; }); c.addEventListener("webglcontextrestored", () => { if (open) { setup(); const i = here; here = -1; goTo(i); } }); }
+  }
+  const picture = async (url) => { const i = new Image(); i.src = url; await i.decode(); return i; };
+  function texture(img) {
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); return t;
+  }
+  const drop = (o) => o && gl.deleteTexture(o.tex);
+
+  /* ---------- stepping from photo to photo ---------- */
+  async function goTo(i, done) {
+    photo(false); const s = stops[i], my = ++job; if (i === here) { done && done(); return; }
+    mark(i); $("").classList.add("is-stepping");
+    const wait = setTimeout(() => my === job && hint("Loading the next photo…"), 700);
+    let img; try { img = await picture(src(s.photo, "4k")); } catch (e) { clearTimeout(wait); if (my !== job) return; $("").classList.remove("is-stepping"); if (!now) throw e; mark(here); stopGuide(); hint("That photo didn't load. Please try again."); return; }
+    clearTimeout(wait); if (my !== job || !open) return;
+    if (now) hint("");
+    drop(old); old = now ? { ...now, yaw: me.yaw, pitch: me.pitch, zoom } : null;
+    now = { tex: texture(img), sharp: false }; fade = old && !calm.matches ? 0 : 1; zoom = 1;
+    here = i; Object.assign(me, { yaw: s.look[0] * 2 * PI, pitch: (s.look[1] || 0) * RAD, vy: 0, vp: 0 });
+    $("").classList.remove("is-stepping"); $(".t-live").textContent = "You are at: " + s.name; dirty = true; putSign(); done && done();
+    if (i + 1 < stops.length) new Image().src = src(stops[i + 1].photo, "4k"); // fetch the next one early
+    const need = ($(".t-view").clientWidth * Math.min(devicePixelRatio || 1, 2)) / (2 * Math.atan(tan() * aspect)) * 2 * PI;
+    if (!touch && maxTex >= 8192 && need > 4600 && !navigator.connection?.saveData) try { // sharper copy for big screens
+      const big = await picture(src(s.photo, "8k")); while (fade < 1 && my === job) await new Promise((r) => setTimeout(r, 60));
+      if (my !== job || !open || !now) return; const t = texture(big); drop(now); now = { tex: t, sharp: true }; dirty = true;
+    } catch (e) { /* the first copy stays */ }
+  }
+  function mark(i) { stops.forEach((s, j) => s.chip.toggleAttribute("aria-current", i === j)); const c = stops[i]?.chip, r = $(".t-stops"); if (c) r.scrollTo({ left: i === 0 ? 0 : c.offsetLeft - r.clientWidth / 2 + c.offsetWidth / 2, behavior: calm.matches ? "auto" : "smooth" }); }
+  function putSign() { // a marker on the floor that leads to the next photo
+    const n = (here + 1) % stops.length; sign.hidden = true; sign.lastChild.textContent = stops[n].name; sign.setAttribute("aria-label", "Go to " + stops[n].name); sign.onclick = () => { stopGuide(); goTo(n); };
   }
 
-  function build(key) {
-    if (builtKey === key) return;
-    if (scene) scene.traverse((o) => o.geometry && o !== sky && o.geometry.dispose());
-    const k = window.OrisKit.Builder(); place = window.OrisScenes[key](k); const b = k.finish(); place.solids = b.solids;
-    scene = new T.Scene(); scene.add(sky); scene.environment = env; scene.environmentIntensity = 0.62; scene.fog = new T.Fog(0xdfe3da, 45, 190);
-    place.roof = []; for (const m of b.meshes) { scene.add(m); if (m.userData.layer === "roof") place.roof.push(m); }
-    scene.add(new T.HemisphereLight(0xfff4e2, 0xc9a67e, 0.75));
-    sun = new T.DirectionalLight(0xffe3bd, 4.1); const [cx, , cz] = place.centre, h = place.span * 0.72;
-    const L = Math.hypot(...place.sun); sun.position.set(cx + (place.sun[0] / L) * 50, (place.sun[1] / L) * 50, cz + (place.sun[2] / L) * 50); sun.target.position.set(cx, 0, cz);
-    sun.castShadow = true; sun.shadow.mapSize.setScalar(touch ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -h, right: h, top: h, bottom: -h, near: 5, far: 110 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2.5;
-    scene.add(sun, sun.target);
-    for (const l of b.lights.slice(0, touch ? 4 : 7)) { const p = new T.PointLight(l.color, l.power, l.reach, 1.6); p.position.copy(l.p); scene.add(p); }
-    ring = new T.Mesh(new T.TorusGeometry(0.2, 0.014, 8, 40), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })); ring.rotation.x = -PI / 2; ring.visible = false; scene.add(ring);
-    k.M.water.envMap = env; k.M.water.envMapIntensity = 1.3; k.M.brass.envMapIntensity = 1.5; place.water && (place.ripples = k.M.water.normalMap);
-    builtKey = key;
-    // buttons and floor signs, one per named stop
-    $(".t-stops").replaceChildren(); $(".t-labels").replaceChildren(); labels = [];
-    for (const [id, s] of Object.entries(place.stops)) {
-      if (!s[0]) continue;
-      const chip = document.createElement("button"); chip.type = "button"; chip.textContent = s[0]; chip.onclick = () => { stopGuide(); goTo(id); }; $(".t-stops").append(chip);
-      const sign = document.createElement("button"); sign.type = "button"; sign.tabIndex = -1; sign.className = "t-sign"; sign.innerHTML = "<i></i><span></span>"; sign.lastChild.textContent = s[0]; sign.onclick = chip.onclick; $(".t-labels").append(sign);
-      labels.push({ id, chip, sign, s });
-    }
-  }
-
-  /* ---------- moving around ---------- */
-  const facing = (x, z, l) => ({ yaw: Math.atan2(-(l[0] - x), -(l[2] - z)), pitch: clamp(Math.atan2(l[1] - EYE, Math.hypot(l[0] - x, l[2] - z)), -0.5, 0.4) });
-  function blocked(x, z, r = 0.22) {
-    const b = place.bounds; if (x < b[0] + r || z < b[1] + r || x > b[2] - r || z > b[3] - r) return true;
-    return place.solids.some((s) => x > s[0] - r && x < s[2] + r && z > s[1] - r && z < s[3] + r);
-  }
-  function clearTo(x1, z1, x2, z2, r) { // how far along the line you can walk, 0..1
-    const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.08));
-    for (let i = 1; i <= n; i++) if (blocked(x1 + ((x2 - x1) * i) / n, z1 + ((z2 - z1) * i) / n, r)) return (i - 1) / n;
-    return 1;
-  }
-  const hidden = (x1, z1, x2, z2) => place.solids.some((s) => { // is a wall in the way?
-    if (!s[4]) return false; let a = 0, b = 1;
-    for (const [p, d, lo, hi] of [[x1, x2 - x1, s[0], s[2]], [z1, z2 - z1, s[1], s[3]]]) { if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) return false; continue; } let u = (lo - p) / d, v = (hi - p) / d; if (u > v) [u, v] = [v, u]; a = Math.max(a, u); b = Math.min(b, v); if (a > b) return false; }
-    return true;
-  });
-  function route(to) { // shortest way along the connected stops
-    const S = place.stops, dist = {}, prev = {}, todo = new Set(Object.keys(S));
-    for (const id of todo) { const d = Math.hypot(S[id][1] - me.x, S[id][2] - me.z); dist[id] = id === here && d < 0.1 ? 0 : clearTo(me.x, me.z, S[id][1], S[id][2], 0.15) === 1 ? d : Infinity; }
-    while (todo.size) { let c = null; for (const id of todo) if (c === null || dist[id] < dist[c]) c = id; todo.delete(c); if (c === to || dist[c] === Infinity) break; for (const n of S[c][4]) { const d = dist[c] + Math.hypot(S[n][1] - S[c][1], S[n][2] - S[c][2]); if (d < dist[n]) { dist[n] = d; prev[n] = c; } } }
-    if (dist[to] === Infinity) return null;
-    const out = [to]; while (prev[out[0]]) out.unshift(prev[out[0]]);
-    return out.map((id) => [S[id][1], S[id][2]]);
-  }
-  function arrive(id) { here = id; labels.forEach((l) => l.chip.toggleAttribute("aria-current", l.id === id)); const c = labels.find((l) => l.id === id); if (c) { const r = $(".t-stops"); r.scrollTo({ left: c.chip.offsetLeft - r.clientWidth / 2 + c.chip.offsetWidth / 2, behavior: calm.matches ? "auto" : "smooth" }); $(".t-live").textContent = "You are at: " + c.s[0]; } }
-  function place_(id) { const s = place.stops[id], f = facing(s[1], s[2], s[3]); Object.assign(me, { x: s[1], z: s[2], yaw: f.yaw, pitch: f.pitch, vy: 0, vp: 0 }); trip = null; arrive(id); dirty = true; }
-  function goTo(id, done) {
-    photo(false); if (plan.on) setPlan(false);
-    const s = place.stops[id], pts = route(id); me.vy = me.vp = 0;
-    if (!pts || calm.matches) { const c = $("canvas"); c.style.opacity = 0; setTimeout(() => { place_(id); c.style.opacity = 1; done && done(); }, calm.matches ? 120 : 260); return; }
-    travel([[me.x, me.z], ...pts], facing(s[1], s[2], s[3]), () => { arrive(id); done && done(); });
-  }
-  function travel(pts, end, done) {
-    const len = []; let L = 0; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); len.push(d); L += d; }
-    trip = { pts, len, L, end, done, t: 0, dur: Math.max(0.9, L / 2.7 + 0.5), y0: me.yaw, p0: me.pitch }; dirty = true;
-  }
-  const turn = (a, b) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return d; };
-  const along = (d) => { let i = 0; while (i < trip.len.length - 1 && d > trip.len[i]) d -= trip.len[i++]; const k = trip.len[i] ? clamp(d / trip.len[i], 0, 1) : 1, a = trip.pts[i], b = trip.pts[i + 1]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
-  function stepTrip(dt) {
-    trip.t += dt / trip.dur; const t = Math.min(1, trip.t), d = ease(t) * trip.L; [me.x, me.z] = along(d);
-    if (trip.end) {
-      // look where you are walking, then settle on the view
-      const a = along(Math.min(trip.L, d + 1.1)), far = Math.hypot(a[0] - me.x, a[1] - me.z), w = trip.L > 2.5 ? clamp((1 - t) * 2.6 - 0.3, 0, 1) : 0, head = far > 0.3 && w > 0 ? Math.atan2(-(a[0] - me.x), -(a[1] - me.z)) : trip.end.yaw;
-      const want = trip.end.yaw + turn(trip.end.yaw, head) * w, rate = 1 - Math.exp(-dt * (t > 0.7 ? 6 : 3.4));
-      me.yaw += turn(me.yaw, want) * rate; me.pitch += (trip.end.pitch * (1 - w) - 0.04 * w - me.pitch) * rate;
-      if (t >= 1 && Math.abs(turn(me.yaw, trip.end.yaw)) > 0.006) return;
-    }
-    if (t >= 1) { const f = trip.done; trip = null; f && f(); }
-  }
-
-  function setPlan(on) { if (plan.on === on) return; plan.on = on; trip = null; place.roof.forEach((m) => (m.visible = !on)); ren.shadowMap.needsUpdate = true; plan.d = place.span * (cam.aspect < 1 ? 1.5 : 1.12); plan.a = 0.45; plan.e = 0.98; $(".t-plan").setAttribute("aria-pressed", on); $("").classList.toggle("is-plan", on); ring.visible = false; if (on) { photo(false); stopGuide(); } hint(on ? "Drag to turn the plan. Choose a room to step inside." : ""); dirty = true; }
   function photo(on) { $("").classList.toggle("is-photo", on); $(".t-photo").setAttribute("aria-pressed", on); if (on) stopGuide(); }
   function stopGuide() { if (!guided) return; clearTimeout(guided.timer); guided = null; $(".t-play").setAttribute("aria-pressed", false); $(".t-play span").textContent = "Guided tour"; }
   function startGuide() {
-    setPlan(false); photo(false); const ids = labels.map((l) => l.id); let i = Math.max(0, ids.indexOf(here)); if (i === ids.length - 1) i = 0; // from the last stop, begin again
-    const g = (guided = { timer: 0, pan: 0 }); $(".t-play").setAttribute("aria-pressed", true); $(".t-play span").textContent = "Stop tour";
-    const next = () => { if (guided !== g) return; g.pan = 0; goTo(ids[i], () => { if (guided !== g) return; g.pan = calm.matches ? 0 : 1; i++; g.timer = setTimeout(i < ids.length ? next : stopGuide, 5200); }); }; next();
+    photo(false); let i = here === stops.length - 1 ? 0 : here; const g = (guided = { timer: 0, pan: 0 });
+    $(".t-play").setAttribute("aria-pressed", true); $(".t-play span").textContent = "Stop tour";
+    const next = () => { if (guided !== g) return; goTo(i, () => { if (guided !== g) return; g.pan = calm.matches ? 0 : 1; i++; g.timer = setTimeout(i < stops.length ? next : stopGuide, 8000); }); }; next();
   }
-  let hintT; function hint(t) { const h = $(".t-hint"); clearTimeout(hintT); h.textContent = t || h.textContent; h.classList.toggle("on", !!t); if (t) hintT = setTimeout(() => h.classList.remove("on"), 6500); }
+  let hintT; function hint(t) { const h = $(".t-hint"); clearTimeout(hintT); if (t) { h.textContent = t; hintT = setTimeout(() => h.classList.remove("on"), 6000); } h.classList.toggle("on", !!t); }
 
   /* ---------- mouse, touch and keyboard ---------- */
   function controls() {
-    const c = $("canvas"), ptr = new Map(); let moved = 0, pinch = 0;
-    const floorAt = (e) => { const r = c.getBoundingClientRect(), v = new T.Vector3(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2, 0.5).unproject(cam).sub(cam.position).normalize(); if (v.y > -0.05) return null; const t = -cam.position.y / v.y; return t > 16 ? null : [cam.position.x + v.x * t, cam.position.z + v.z * t]; };
-    const zoom = (k) => { if (plan.on) plan.d = clamp(plan.d * k, place.span * 0.5, place.span * 2.4); else { fov = clamp(fov * k, 0.55, 1.15); size(); } dirty = true; };
-    c.addEventListener("pointerdown", (e) => { c.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = ptr.size > 1 ? 99 : 0; pinch = 0; stopGuide(); me.vy = me.vp = 0; hint(""); });
+    const c = $("canvas"), ptr = new Map(); let pinch = 0, at = 0;
+    const closer = (k) => { zoom = clamp(zoom * k, 0.45, 1.25); dirty = true; };
+    c.addEventListener("pointerdown", (e) => { c.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; stopGuide(); me.vy = me.vp = 0; hint(""); });
     c.addEventListener("pointermove", (e) => {
-      const p = ptr.get(e.pointerId);
-      if (!p) { if (!touch && !plan.on && !trip) { const f = floorAt(e), ok = f && clearTo(me.x, me.z, f[0], f[1]) === 1; ring.visible = !!ok; if (ok) ring.position.set(f[0], 0.04, f[1]); dirty = true; } return; }
-      const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
-      if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; return; }
-      if (moved < 6) return; ring.visible = false;
-      const k = ((cam.fov * PI) / 180 / c.clientHeight) * 1.15;
-      if (plan.on) { plan.a -= dx * 0.006; plan.e = clamp(plan.e + dy * 0.005, 0.35, 1.5); } else { if (trip) trip.end = null; me.yaw += dx * k; me.pitch = clamp(me.pitch + dy * k, -1.2, 1.2); me.vy = dx * k * 60; me.vp = dy * k * 60; me.at = performance.now(); }
-      dirty = true;
+      const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
+      if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch && d) closer(pinch / d); pinch = d; return; }
+      const k = (2 * tan()) / c.clientHeight, t = performance.now(), s = Math.max(8, t - at) / 1000; at = t;
+      me.yaw -= dx * k; me.pitch = clamp(me.pitch + dy * k, -1.25, 1.25); me.vy = clamp((-dx * k) / s, -4, 4); me.vp = clamp((dy * k) / s, -4, 4); dirty = true;
     });
-    const up = (e) => { if (!ptr.delete(e.pointerId)) return; if (performance.now() - (me.at || 0) > 60) me.vy = me.vp = 0; if (e.type === "pointerup" && moved < 6 && !plan.on) { const f = floorAt(e); if (f) { const k = clearTo(me.x, me.z, f[0], f[1]), q = [me.x + (f[0] - me.x) * k, me.z + (f[1] - me.z) * k]; if (Math.hypot(q[0] - me.x, q[1] - me.z) > 0.25) { ring.visible = false; arrive(null); travel([[me.x, me.z], q], null); } } } };
-    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up); c.addEventListener("pointerleave", () => { if (ring) ring.visible = false; dirty = true; });
-    c.addEventListener("wheel", (e) => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -120, 120) * 0.0011)); }, { passive: false });
-    const map = { ArrowUp: "f", w: "f", ArrowDown: "b", s: "b", ArrowLeft: "l", ArrowRight: "r", a: "sl", d: "sr" };
-    addEventListener("keydown", (e) => { const k = map[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!open || !k || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); stopGuide(); photo(false); if (trip && !plan.on) trip = null; keys[k] = 1; dirty = true; });
-    addEventListener("keyup", (e) => { delete keys[map[e.key.length === 1 ? e.key.toLowerCase() : e.key]]; }); addEventListener("blur", () => { for (const k in keys) delete keys[k]; });
+    const up = (e) => { if (ptr.delete(e.pointerId) && performance.now() - at > 60) me.vy = me.vp = 0; }; c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+    c.addEventListener("wheel", (e) => { e.preventDefault(); closer(Math.exp(clamp(e.deltaY, -120, 120) * 0.0011)); }, { passive: false });
+    const map = { ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r" };
+    c.addEventListener("keydown", (e) => { const k = map[e.key]; if (!k || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); stopGuide(); photo(false); keys[k] = 1; });
+    const clear = () => { for (const k in keys) delete keys[k]; }; addEventListener("keyup", (e) => { delete keys[map[e.key]]; }); addEventListener("blur", clear); c.addEventListener("blur", clear);
     new ResizeObserver(size).observe($(".t-view"));
-    $(".t-plan").onclick = () => setPlan(!plan.on); $(".t-photo").onclick = () => photo(!$("").classList.contains("is-photo")); $(".t-play").onclick = () => (guided ? stopGuide() : startGuide());
+    $(".t-photo").onclick = () => photo(!$("").classList.contains("is-photo")); $(".t-play").onclick = () => (guided ? stopGuide() : startGuide());
   }
-  let fov = 1;
-  function size() { const v = $(".t-view"), w = v.clientWidth, h = v.clientHeight; if (!w || !h || !ren) return; ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * ratio); ren.setSize(w, h, false); cam.aspect = w / h; const across = 84 * (PI / 180); cam.fov = clamp(((2 * Math.atan(Math.tan(across / 2) / cam.aspect)) * 180) / PI, 52, 78) * fov; cam.updateProjectionMatrix(); dirty = true; }
+  // half the height of the view, as a slope: about 100° across on wide screens, never too tall on phones
+  const tan = (z = zoom) => clamp(Math.tan(50 * RAD) / aspect, Math.tan(27 * RAD), Math.tan(41 * RAD)) * z;
+  function size() { const v = $(".t-view"), w = v.clientWidth, h = v.clientHeight, c = $("canvas"), r = Math.min(devicePixelRatio || 1, 2); if (!w || !h || !gl) return; c.width = Math.round(w * r); c.height = Math.round(h * r); gl.viewport(0, 0, c.width, c.height); aspect = w / h; dirty = true; }
 
-  /* ---------- drawing ---------- */
-  const v = new T.Vector3();
-  function frame(now) {
-    if (!open) return; raf = requestAnimationFrame(frame);
-    const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; if (document.hidden || $("").classList.contains("is-photo")) return;
-    if (trip) { stepTrip(dt); dirty = true; }
-    else if (!plan.on) {
-      const f = (keys.f || 0) - (keys.b || 0), q = (keys.sr || 0) - (keys.sl || 0), r = (keys.l || 0) - (keys.r || 0);
-      if (r) { me.yaw += r * 1.5 * dt; dirty = true; }
-      if (f || q) { const s = (2.3 * dt) / Math.hypot(f, q), dx = (-Math.sin(me.yaw) * f + Math.cos(me.yaw) * q) * s, dz = (-Math.cos(me.yaw) * f - Math.sin(me.yaw) * q) * s; if (!blocked(me.x + dx, me.z)) me.x += dx; if (!blocked(me.x, me.z + dz)) me.z += dz; if (here) arrive(null); dirty = true; }
-      if (guided && guided.pan) { me.yaw -= dt * 0.11; dirty = true; }
-      if (Math.abs(me.vy) + Math.abs(me.vp) > 0.01 && !calm.matches) { me.yaw += me.vy * dt; me.pitch = clamp(me.pitch + me.vp * dt, -1.2, 1.2); const k = Math.exp(-dt * 6); me.vy *= k; me.vp *= k; dirty = true; }
-    } else if (keys.l || keys.r) { plan.a += ((keys.r || 0) - (keys.l || 0)) * dt * 1.3; dirty = true; }
-    if (place.ripples && !calm.matches) { place.ripples.offset.set(now * 0.000018, now * 0.000012); dirty = true; }
-    if (!dirty) return; dirty = false;
-    if (plan.on) { const [cx, , cz] = place.centre; cam.position.set(cx + Math.sin(plan.a) * Math.cos(plan.e) * plan.d, Math.sin(plan.e) * plan.d, cz + Math.cos(plan.a) * Math.cos(plan.e) * plan.d); cam.lookAt(cx, 0, cz); }
-    else { cam.position.set(me.x, EYE, me.z); cam.rotation.set(me.pitch, me.yaw, 0); }
-    sky.position.copy(cam.position); scene.fog.near = plan.on ? 400 : 45; scene.fog.far = plan.on ? 900 : 190;
-    ren.render(scene, cam); signs();
-    // slower computers get a slightly softer picture instead of a jerky one
-    slow = raw > 0.045 && raw < 0.5 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 25 && ratio > 0.5) { ratio = Math.max(0.5, ratio * 0.75); slow = 0; size(); }
+  function draw() {
+    const o = old, f = ease(fade); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, now.tex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o ? o.tex : now.tex);
+    gl.uniform1f(loc.aspect, aspect); gl.uniform1f(loc.mixing, f);
+    if (o) gl.uniform4f(loc.va, o.yaw / (2 * PI), o.pitch, tan(o.zoom) * (1 - 0.28 * f), 0); // step forward as it fades
+    gl.uniform4f(loc.vb, (me.yaw / (2 * PI)) % 1, me.pitch, tan() * (1 + 0.1 * (1 - f)), 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // floor marker
+    const a = (stops[here].look[0] + (aspect < 1 ? 0.03 : 0.07)) * 2 * PI - me.yaw, e = -17 * RAD, x = Math.cos(e) * Math.sin(a), y = Math.sin(e), z = -Math.cos(e) * Math.cos(a), cp = Math.cos(me.pitch), sp = Math.sin(me.pitch), y2 = y * cp + z * sp, z2 = z * cp - y * sp;
+    const sx = x / -z2 / (tan() * aspect), sy = y2 / -z2 / tan(), show = z2 < -0.1 && fade >= 1 && !$("").classList.contains("is-stepping") && Math.abs(sx) < 0.94 && Math.abs(sy) < 0.9; sign.hidden = !show;
+    if (show) sign.style.transform = `translate(-50%,-50%) translate(${(((sx + 1) / 2) * 100 * $(".t-view").clientWidth / 100).toFixed(1)}px,${(((1 - sy) / 2) * $(".t-view").clientHeight).toFixed(1)}px)`;
   }
-  function signs() {
-    const W = $(".t-view").clientWidth, H = $(".t-view").clientHeight;
-    const taken = []; // when two names would overlap, the second shows only its marker
-    for (const l of labels) {
-      const [, x, z] = l.s; v.set(x, plan.on ? 0.4 : 0.05, z).project(cam); const d = Math.hypot(x - cam.position.x, z - cam.position.z);
-      const show = v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.92 && (plan.on || (l.id !== here && !trip && d > 1.2 && d < 17 && !hidden(me.x, me.z, x, z)));
-      l.sign.hidden = !show; if (!show) continue;
-      const sx = ((v.x + 1) / 2) * W, sy = ((1 - v.y) / 2) * H, half = l.s[0].length * 4 + 14, clash = taken.some((t) => Math.abs(t[0] - sx) < t[2] + half && Math.abs(t[1] - sy) < 34);
-      l.sign.classList.toggle("mute", clash); l.sign.title = l.s[0]; if (!clash) taken.push([sx, sy, half]);
-      l.sign.style.transform = `translate(-50%,-50%) translate(${(((v.x + 1) / 2) * W).toFixed(1)}px,${(((1 - v.y) / 2) * H).toFixed(1)}px)`;
-    }
+  function frame(t) {
+    if (!open) return; raf = requestAnimationFrame(frame); const dt = Math.min(0.05, (t - last) / 1000); last = t; if (!now || document.hidden) return;
+    if (fade < 1) { fade = Math.min(1, fade + dt / 0.9); if (fade >= 1) { drop(old); old = null; } dirty = true; }
+    const r = (keys.r || 0) - (keys.l || 0), u = (keys.u || 0) - (keys.d || 0);
+    if (r || u) { me.yaw += r * 1.3 * dt; me.pitch = clamp(me.pitch + u * 0.9 * dt, -1.25, 1.25); dirty = true; }
+    if (guided?.pan) { me.yaw += dt * 0.16; dirty = true; }
+    if (Math.abs(me.vy) + Math.abs(me.vp) > 0.01 && !calm.matches && performance.now() - last < 1e4) { const held = $("canvas").matches(":active"); if (!held) { me.yaw += me.vy * dt; me.pitch = clamp(me.pitch + me.vp * dt, -1.25, 1.25); const k = Math.exp(-dt * 5); me.vy *= k; me.vp *= k; dirty = true; } }
+    if (dirty) { dirty = false; draw(); }
   }
 
   async function start(key) {
-    await Promise.race([Promise.all([document.fonts.load("200px Marcellus"), document.fonts.load("40px Jost")]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
-    setup(); build(key); open = true; plan.on = true; setPlan(false); fov = 1; size(); place_(place.start); ren.shadowMap.needsUpdate = true; last = performance.now(); dirty = true; cancelAnimationFrame(raf);
-    ren.render(scene, cam); raf = requestAnimationFrame(frame);
-    hint(touch ? "Drag to look around. Tap the floor to walk." : "Drag to look around. Click the floor to walk, or use the arrow keys.");
+    setup(); stop(); open = true; drop(now); drop(old); now = old = null; here = -1; zoom = 1; photo(false);
+    $(".t-labels").replaceChildren(); $(".t-stops").replaceChildren();
+    sign = document.createElement("button"); sign.type = "button"; sign.className = "t-sign"; sign.innerHTML = "<i></i><span></span>"; sign.hidden = true; $(".t-labels").append(sign);
+    stops = window.OrisPlaces[key].map((s, i) => { const chip = document.createElement("button"); chip.type = "button"; chip.textContent = s.name; chip.onclick = () => { stopGuide(); goTo(i); }; $(".t-stops").append(chip); return { ...s, chip }; });
+    size(); await goTo(0);
   }
-  function stop() { open = false; stopGuide(); cancelAnimationFrame(raf); trip = null; for (const k in keys) delete keys[k]; }
+  // the first photo is on screen before this resolves; the sharper copy arrives on its own
+  async function begin(key) { await Promise.race([start(key), new Promise((ok, no) => { const t0 = performance.now(), c = setInterval(() => { if (now) { clearInterval(c); ok(); } else if (!open || performance.now() - t0 > 30000) { clearInterval(c); open ? no(new Error("The photo took too long")) : ok(); } }, 30); })]); if (!open) return; size(); draw(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); setTimeout(() => open && mark(here), 60); /* the button row can only scroll once it is visible */ hint(touch ? "Drag to look around. Pinch to zoom." : "Drag to look around. Scroll to zoom."); }
+  function stop() { open = false; job++; stopGuide(); cancelAnimationFrame(raf); for (const k in keys) delete keys[k]; $("").classList.remove("is-stepping"); }
   // used by the automatic checks
-  const inspect = () => ({ place, me, trip, here, plan: plan.on, blocked, clearTo, calls: ren.info.render.calls, triangles: ren.info.render.triangles, jump: place_, look: (y, p) => { me.yaw = y; me.pitch = p; dirty = true; } });
-  return { start, stop, inspect };
+  const inspect = () => ({ me, zoom, here: stops[here]?.name, sharp: !!now?.sharp, fading: fade < 1, guided: !!guided, look: (u, p) => { me.yaw = u * 2 * PI; me.pitch = p * RAD; dirty = true; } });
+  return { start: begin, stop, inspect };
 })();
