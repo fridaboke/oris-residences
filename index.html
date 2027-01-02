@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="assets/tour/tour.css" rel="stylesheet">
 <style>
 :root{
   --brand-hue:277;
@@ -398,6 +399,7 @@ footer .logo .wm{color:var(--ink-foreground)}
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-3d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
   <symbol id="leaf" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M19 31c-6-2-9-8-7-15 6 1 9 7 7 15z" fill="#2C4D38"/><path d="M21 31c1-7 5-11 11-11-1 6-5 10-11 11z" fill="#4f7a5c"/></symbol>
 </svg>
 
@@ -709,12 +711,12 @@ footer .logo .wm{color:var(--ink-foreground)}
     <a href="#visit" class="btn rv" style="width:100%;margin-top:2rem">Book a private visit</a>
   </div>
   <div class="persona-rail" id="rail">
-    <a href="#homes" class="persona"><img loading="lazy" src="assets/home-garden-apartments.jpg" alt=""><div class="cap"><div><small>1 – 3 bedrooms</small><b>Garden apartments</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
-    <a href="#homes" class="persona"><img loading="lazy" src="assets/home-courtyard-townhouses.jpg" alt=""><div class="cap"><div><small>3 – 4 bedrooms</small><b>Courtyard<br>townhouses</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
-    <a href="#homes" class="persona"><img loading="lazy" src="assets/home-terrace-villas.jpg" alt=""><div class="cap"><div><small>4 – 5 bedrooms</small><b>Terrace villas</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
-    <a href="#living" class="persona"><img loading="lazy" src="assets/amenity-pool.jpg" alt=""><div class="cap"><div><small>Amenities</small><b>Pool &amp; garden deck</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
-    <a href="#living" class="persona"><img loading="lazy" src="assets/community-arcade.jpg" alt=""><div class="cap"><div><small>Community</small><b>Arched walkways</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
-    <a href="#living" class="persona"><img loading="lazy" src="assets/oris-lobby.jpg" alt=""><div class="cap"><div><small>Arrival</small><b>Lobby &amp; concierge</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
+    <a href="#tour-garden" class="persona" data-tour="garden"><img loading="lazy" src="assets/home-garden-apartments.jpg" alt=""><span class="tag3d"><svg><use href="#i-3d"/></svg>3D tour</span><div class="cap"><div><small>1 – 3 bedrooms</small><b>Garden apartments</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
+    <a href="#tour-townhouse" class="persona" data-tour="townhouse"><img loading="lazy" src="assets/home-courtyard-townhouses.jpg" alt=""><span class="tag3d"><svg><use href="#i-3d"/></svg>3D tour</span><div class="cap"><div><small>3 – 4 bedrooms</small><b>Courtyard<br>townhouses</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
+    <a href="#tour-villa" class="persona" data-tour="villa"><img loading="lazy" src="assets/home-terrace-villas.jpg" alt=""><span class="tag3d"><svg><use href="#i-3d"/></svg>3D tour</span><div class="cap"><div><small>4 – 5 bedrooms</small><b>Terrace villas</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
+    <a href="#tour-pooldeck" class="persona" data-tour="pooldeck"><img loading="lazy" src="assets/amenity-pool.jpg" alt=""><span class="tag3d"><svg><use href="#i-3d"/></svg>3D tour</span><div class="cap"><div><small>Amenities</small><b>Pool &amp; garden deck</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
+    <a href="#tour-arcade" class="persona" data-tour="arcade"><img loading="lazy" src="assets/community-arcade.jpg" alt=""><span class="tag3d"><svg><use href="#i-3d"/></svg>3D tour</span><div class="cap"><div><small>Community</small><b>Arched walkways</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
+    <a href="#tour-lobby" class="persona" data-tour="lobby"><img loading="lazy" src="assets/oris-lobby.jpg" alt=""><span class="tag3d"><svg><use href="#i-3d"/></svg>3D tour</span><div class="cap"><div><small>Arrival</small><b>Lobby &amp; concierge</b></div><span class="go"><svg><use href="#i-arrow"/></svg></span></div></a>
   </div>
 </section>
 
@@ -798,6 +800,24 @@ footer .logo .wm{color:var(--ink-foreground)}
     <div class="f-bot"><span>© 2026 ORIS Residences Community. Details, figures and availability shown are indicative and may change.</span><span>Demo site. Photos from Unsplash.</span></div>
   </div>
 </footer>
+
+<!-- 3D TOUR (opened by the picture cards in "Living") -->
+<dialog id="tour" class="is-loading" aria-labelledby="tour-title">
+  <div class="t-view"><canvas tabindex="0" aria-label="3D view. Use the arrow keys to walk and turn."></canvas><img class="t-poster" alt=""><div class="t-labels"></div></div>
+  <div class="t-top">
+    <div><h2 id="tour-title"></h2><p class="t-sub"></p></div>
+    <div class="t-tools">
+      <button type="button" class="t-play" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z"/></svg><span>Guided tour</span></button>
+      <button type="button" class="t-plan" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 12h6M14 12h6M12 4v4M12 16v4"/></svg><span>Floor plan</span></button>
+      <button type="button" class="t-photo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M4 16l5-5 4 4 2.5-2.5L20 17"/></svg><span>Photo</span></button>
+      <button type="button" class="t-close" aria-label="Close the tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="t-hint"></div>
+  <div class="t-status" role="status"></div>
+  <div class="t-bottom"><div class="t-stops" role="group" aria-label="Places to stand"></div><a href="#visit" class="t-book">Book a private visit</a><p class="t-note">Artist's impression. Layout, finishes and furniture are indicative.</p></div>
+  <div class="t-live" aria-live="polite"></div>
+</dialog>
 
 <script>
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -1111,6 +1131,46 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
   updateSize();
   draw();
   start();
+})();
+</script>
+<script>
+/* 3D tour launcher: shows the photo straight away, then loads the 3D files the first time a tour is opened */
+(function(){
+  const INFO={
+    garden:["Garden apartments","1 – 3 bedrooms. Show layout of one home."],
+    townhouse:["Courtyard townhouses","3 – 4 bedrooms. Ground floor shown."],
+    villa:["Terrace villas","4 – 5 bedrooms. Main living level shown."],
+    pooldeck:["Pool & garden deck","The pool, sun deck and clubhouse arcade."],
+    arcade:["Arched walkways","The covered walk from the gate to the fountain court."],
+    lobby:["Lobby & concierge","Where you arrive."]
+  };
+  const d=document.getElementById("tour"),$=s=>d.querySelector(s);
+  let ready=null,turn=0;
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error("Could not load "+src))};document.head.append(s)});
+  const files=()=>ready||(ready=(async()=>{for(const f of ["three.bundle","kit","scenes","tour"])await load("assets/tour/"+f+".js")})().catch(e=>{ready=null;throw e}));
+  async function openTour(key,card){
+    const me=++turn;
+    $("h2").textContent=INFO[key][0];$(".t-sub").textContent=INFO[key][1];
+    $(".t-poster").src=card.querySelector("img").src;
+    d.className="is-loading";$(".t-status").textContent="Opening the 3D tour…";
+    d.showModal();document.documentElement.style.overflow="hidden";
+    try{
+      await files();await new Promise(r=>setTimeout(r,400));
+      if(me!==turn||!d.open)return;
+      await OrisTour.start(key);
+      if(me!==turn||!d.open){OrisTour.stop();return}
+      d.classList.remove("is-loading");$("canvas").focus({preventScroll:true});
+    }catch(e){
+      console.error(e);if(me!==turn)return;
+      d.className="is-failed";$(".t-status").textContent="The 3D tour can't run on this device. You can still see it in person.";
+    }
+  }
+  document.querySelectorAll("[data-tour]").forEach(a=>a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();openTour(a.dataset.tour,a)}));
+  d.addEventListener("close",()=>{turn++;document.documentElement.style.overflow="";if(window.OrisTour)OrisTour.stop()});
+  $(".t-close").addEventListener("click",()=>d.close());
+  $(".t-book").addEventListener("click",()=>d.close());
+  // a link ending in #tour-garden (and so on) opens that tour directly
+  const k=location.hash.replace("#tour-","");if(Object.hasOwn(INFO,k))openTour(k,document.querySelector(`[data-tour="${k}"]`));
 })();
 </script>
 </body>
